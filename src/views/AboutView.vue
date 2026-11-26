@@ -10,7 +10,7 @@ const about = site.about
 <template>
   <div>
     <section class="intro">
-      <FxImage class="portrait" :src="siteAsset(about.image)" :alt="about.headline" variant="hologram" :cell="5" />
+      <FxImage class="portrait" :src="siteAsset(about.image)" :alt="about.headline" variant="hologram" :cell="4" />
       <div class="container">
         <div class="intro-text">
           <h1 v-letters>{{ about.headline }}</h1>

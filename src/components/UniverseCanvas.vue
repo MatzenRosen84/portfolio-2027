@@ -6,6 +6,7 @@ import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { projectAsset } from '../content'
 import { stage, yearOf } from '../fx/stage'
+import { diveInto } from '../fx/dive'
 
 const site = inject('site')
 const projects = inject('projects')
@@ -17,6 +18,9 @@ const planetEls = ref([])
 const moonEls = ref([])
 const pinEl = ref(null)
 const ringEls = ref([])
+const shipEl = ref(null)
+// the small ship on the start page: same model as in the game, nose turned to +z
+const SHIP = { url: `${import.meta.env.BASE_URL}content/game/x-wing.glb`, rotationY: -Math.PI / 2, length: 2.6 }
 
 const planetOf = (path) => site.planets.findIndex((p) => p.to === path)
 const sectionPath = (project) => `/${(project?.category || 'work').toLowerCase()}`
@@ -75,29 +79,27 @@ onMounted(async () => {
       getMoonEls: () => moonEls.value,
       getPinEl: () => pinEl.value,
       getRingEls: () => ringEls.value,
+      getShipEl: () => shipEl.value,
     })
     universe.setEntered(stage.entered)
     universe.paused = route.name === 'play'
     universe.setView(view.value, true)
     stage.ready = true
     syncImage()
+    fetchShip()
   } catch (err) {
     console.warn('Particle universe is off:', err)
   }
   stage.loaded = true
 })
 
-// A click on a moon first flies the camera into it, then opens the project.
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-let diveTimer
-function open(e, project) {
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return // new tab etc.
-  e.preventDefault()
-  if (stage.dive) return
-  const go = () => router.push(`/projects/${project.slug}`)
-  if (!universe || reduced) return go()
-  stage.dive = project.slug
-  diveTimer = setTimeout(go, 900)
+// The ship is 8 MB, so it is fetched only after the visitor has entered and
+// the page has had a moment to settle.
+let shipTimer
+function fetchShip() {
+  if (!universe || !stage.entered) return
+  clearTimeout(shipTimer)
+  shipTimer = setTimeout(() => universe?.loadShip(SHIP).catch((err) => console.warn('Ship model is off:', err)), 2500)
 }
 
 watch(view, (v) => universe?.setView(v))
@@ -106,14 +108,18 @@ watch(() => stage.hover, (slug) => universe?.setHoverMoon(slug))
 watch(() => [stage.year, stage.yearPosition], ([year, position]) => universe?.setYear(year, position))
 watch(() => stage.dive, (slug) => universe?.setDive(slug))
 watch(() => route.name, (name) => universe && (universe.paused = name === 'play'))
-watch(() => stage.entered, (entered) => universe?.setEntered(entered))
+watch(() => stage.entered, (entered) => {
+  universe?.setEntered(entered)
+  fetchShip()
+})
+watch(() => stage.ringYear, (year) => universe?.setRingYear(year))
 watch(() => route.fullPath, () => {
   stage.hover = null
   stage.dive = null
 })
 
 onBeforeUnmount(() => {
-  clearTimeout(diveTimer)
+  clearTimeout(shipTimer)
   stage.ready = false
   universe?.dispose()
 })
@@ -144,6 +150,18 @@ onBeforeUnmount(() => {
         <span v-if="planet.hint" class="hint">{{ planet.hint }}</span>
       </RouterLink>
     </div>
+    <!-- the ship that circles the planets: hover it for the way into the game -->
+    <div ref="shipEl" class="body ship">
+      <RouterLink
+        to="/play"
+        tabindex="-1"
+        aria-label="Let's play"
+        @pointerenter="universe?.setHoverShip(true)"
+        @pointerleave="universe?.setHoverShip(false)"
+      >
+        <span class="name">Let's play <i aria-hidden="true">→</i></span>
+      </RouterLink>
+    </div>
   </nav>
 
   <div class="rings" :class="{ show: view.mode === 'section' && stage.ready }" aria-hidden="true">
@@ -151,7 +169,7 @@ onBeforeUnmount(() => {
   </div>
 
   <!-- one label per moon; they are also the keyboard path through a section -->
-  <nav class="bodies" :class="{ show: view.mode === 'section' && stage.ready, dive: stage.dive, full: stage.year != null }" aria-label="Projects">
+  <nav class="bodies" :class="{ show: view.mode === 'section' && stage.ready, dive: stage.dive, full: stage.year != null }" aria-hidden="true">
     <div
       v-for="project in projects"
       :key="project.slug"
@@ -161,8 +179,8 @@ onBeforeUnmount(() => {
     >
       <a
         :href="`/projects/${project.slug}`"
-        :tabindex="view.mode === 'section' ? 0 : -1"
-        @click="open($event, project)"
+        tabindex="-1"
+        @click="diveInto(router, project.slug, $event)"
         @pointerenter="stage.hover = project.slug"
         @pointerleave="stage.hover = null"
         @focus="stage.hover = project.slug"
@@ -261,6 +279,29 @@ onBeforeUnmount(() => {
 .planet a:focus-visible .hint {
   opacity: 1;
 }
+.ship .name {
+  top: calc(100% + 2px);
+  padding: 7px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: rgba(5, 7, 15, 0.7);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0;
+  transform: translateX(-50%) scale(0.8);
+  transition: opacity 0.25s, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ship .name i {
+  font-style: normal;
+  color: var(--accent);
+}
+.ship a:hover .name {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
 /* year labels on the orbit rings */
 .rings {
   position: fixed;

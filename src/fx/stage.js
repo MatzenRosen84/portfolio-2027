@@ -11,6 +11,7 @@ export const stage = shallowReactive({
   image: null, // { el, src } of the header image the particles should form
   hover: null, // slug of the project whose moon is hovered
   dive: null, // slug of the moon the camera is flying into before its page opens
-  year: null, // year picked on the timeline, null = all
+  year: null, // only moons of this year are shown, null = all
+  ringYear: null, // year whose orbit ring is lit up (thumbnail hover)
   yearPosition: 0, // where that year sits on the timeline, 0..1
 })

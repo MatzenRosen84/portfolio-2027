@@ -92,12 +92,12 @@ void main() {
     vec3 centre = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
     // lean the light a bit towards the viewer so the lit side is always visible
     vec3 toSun = normalize(normalize(uSun - centre) + vec3(0.0, 0.0, 0.55));
-    light = 0.1 + 0.9 * pow(max(dot(n, toSun), 0.0), 0.8);
+    light = 0.18 + 0.95 * pow(max(dot(n, toSun), 0.0), 0.75);
     light = mix(light, 1.0, stream);
   }
   float twinkle = 0.65 + 0.35 * sin(uTime * (0.6 + aSeed * 2.0) + aSeed * 100.0);
-  vAlpha = light * twinkle * uDim * fade * (1.0 + uHover * 0.5 + f + warp * 0.6);
-  vColor = mix(uColor, vec3(1.0), min(1.0, aSeed * aSeed * 0.5 + f * 0.6 + stream * 0.5));
+  vAlpha = light * twinkle * uDim * fade * (1.0 + uHover * 0.5 + f + warp * 0.6) * (1.0 + uLit * 0.4); // planets and moons a bit brighter than the sky
+  vColor = mix(uColor, vec3(1.0), min(1.0, aSeed * aSeed * mix(0.5, 0.28, uLit) + f * 0.6 + stream * 0.5)); // less white in planets, so their colour carries
 #ifdef MOON
   vUv = aUv;
 #endif
@@ -280,12 +280,14 @@ function pointCloud(positions, sizes, seeds) {
 export class Universe {
   // planets: site.json -> planets
   // moons:   [{ index, slug, to, tile, year }] – "to" is the path of its planet
-  constructor(canvas, { planets, moons, sun, getPlanetEls, getMoonEls, getPinEl, getRingEls }) {
+  constructor(canvas, { planets, moons, sun, getPlanetEls, getMoonEls, getPinEl, getRingEls, getShipEl }) {
     this.canvas = canvas
     this.getPlanetEls = getPlanetEls
     this.getMoonEls = getMoonEls
     this.getPinEl = getPinEl
     this.getRingEls = getRingEls
+    this.getShipEl = getShipEl
+    this.ringYear = null
     this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     this.small = Math.min(window.innerWidth, window.innerHeight) < 700
 
@@ -334,8 +336,8 @@ export class Universe {
 
     this.buildStars()
     // a little warm and violet dust drifting closer to the camera
-    this.buildDust('#ff9a55', this.small ? 200 : 420)
-    this.buildDust('#b58cff', this.small ? 120 : 260)
+    this.buildDust('#a8643a', this.small ? 90 : 180)
+    this.buildDust('#7a5eb0', this.small ? 60 : 110)
     this.buildSun()
     this.planets = planets.map((cfg) => this.buildPlanet(cfg))
     this.moons = this.buildMoons(moons)
@@ -388,7 +390,7 @@ export class Universe {
 
   buildStars() {
     // kept sparse, and away from the middle, so the planets stand out
-    const count = this.small ? 4500 : 11000
+    const count = this.small ? 3200 : 7000
     const pos = [], size = [], seed = []
     for (let i = 0; i < count; i++) {
       const r = 45 + Math.pow(Math.random(), 0.8) * 230
@@ -398,7 +400,7 @@ export class Universe {
       size.push(0.12 + Math.pow(Math.random(), 4) * 0.9)
       seed.push(Math.random())
     }
-    this.addPoints(pointCloud(pos, size, seed), this.material('#9fb6ff', { uOrbit: { value: 1 }, uSizeMul: { value: 0.7 } }))
+    this.addPoints(pointCloud(pos, size, seed), this.material('#6578b3', { uOrbit: { value: 1 }, uSizeMul: { value: 0.6 } }))
   }
 
   buildDust(color, count) {
@@ -410,7 +412,7 @@ export class Universe {
       size.push(0.2 + Math.pow(Math.random(), 3) * 0.7)
       seed.push(Math.random())
     }
-    this.addPoints(pointCloud(pos, size, seed), this.material(color, { uOrbit: { value: 2.5 }, uSizeMul: { value: 0.6 } }))
+    this.addPoints(pointCloud(pos, size, seed), this.material(color, { uOrbit: { value: 2.5 }, uSizeMul: { value: 0.5 } }))
   }
 
   // glow plus two layers of rays; positioned in layout()
@@ -744,6 +746,42 @@ export class Universe {
     this.hoverMoon = slug
   }
 
+  // year whose orbit ring should stand out, null for none
+  setRingYear(year) {
+    this.ringYear = year
+  }
+
+  setHoverShip(hover) {
+    this.hoverShip = hover
+  }
+
+  // A small ship that circles the start page. It is the only solid model in
+  // the scene, so it brings its own light.
+  async loadShip({ url, rotationY = 0, length = 2.6 }) {
+    if (this.ship || this.shipLoading) return
+    this.shipLoading = true
+    const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js')
+    const gltf = await new GLTFLoader().loadAsync(url)
+    if (this.disposed) return
+    const model = gltf.scene
+    model.rotation.y = rotationY // nose towards +z, which is where lookAt() points
+    const holder = new THREE.Group()
+    holder.add(model)
+    const box = new THREE.Box3().setFromObject(holder)
+    const size = box.getSize(new THREE.Vector3())
+    model.position.sub(box.getCenter(new THREE.Vector3()))
+    holder.scale.setScalar(length / Math.max(size.x, size.y, size.z))
+    const bank = new THREE.Group()
+    bank.add(holder)
+    const group = new THREE.Group()
+    group.add(bank)
+    group.visible = false
+    const light = new THREE.DirectionalLight(0xffe6cc, 3)
+    light.position.copy(this.sun.position)
+    this.scene.add(group, light, new THREE.HemisphereLight(0xb9c8ff, 0x1a1420, 1.5))
+    this.ship = { group, bank, r: length / 2, t: Math.random() * 6, hover: 0, show: 0 }
+  }
+
   // slug of the moon the camera should fly into, null to let go
   setDive(slug) {
     this.dive = slug
@@ -770,7 +808,8 @@ export class Universe {
     if (!rect.width || !rect.height) return
     const look = variant === 'hologram' ? 1 : variant === 'signal' ? 2 : 0
     const holo = look > 0 // drawn as light: dots are added to what is behind
-    const cell = cellSize || (this.small ? 7 : 8)
+    // 5 px blocks, but never more than about 45,000 of them, however big the screen
+    const cell = Math.max(cellSize || (this.small ? 6 : 5), Math.sqrt((rect.width * rect.height) / 45000))
     const cols = Math.max(8, Math.round(rect.width / cell))
     const rows = Math.max(6, Math.round(rect.height / cell))
     const count = cols * rows
@@ -942,7 +981,7 @@ export class Universe {
       p.hover += ((this.hoverPlanet === i ? 1 : 0) - p.hover) * ease(6)
       for (const m of p.mats) {
         m.uniforms.uHover.value = p.hover
-        m.uniforms.uSizeMul.value = p.k
+        m.uniforms.uSizeMul.value = p.k * 1.12
       }
     })
 
@@ -974,7 +1013,8 @@ export class Universe {
       mu.uAlpha.value += (alphaTarget - mu.uAlpha.value) * ease(6)
     }
     for (const ring of this.rings) {
-      const target = ring.planet !== active ? 0 : this.year == null ? 0.2 : ring.year === this.year ? 0.65 : 0.07
+      const lit = this.year ?? this.ringYear
+      const target = ring.planet !== active ? 0 : lit == null ? 0.2 : ring.year === lit ? 0.7 : 0.1
       ring.opacity += (target - ring.opacity) * ease(4)
       ring.line.material.opacity = ring.opacity * (this.dive ? 0.3 : 1)
       ring.line.visible = ring.opacity > 0.01
@@ -994,13 +1034,27 @@ export class Universe {
     this.camera.lookAt(this.look)
     this.camera.updateMatrixWorld()
 
+    // the ship flies a wide figure around the planets, on the start page only
+    if (this.ship) {
+      const s = this.ship
+      s.hover += ((this.hoverShip ? 1 : 0) - s.hover) * ease(5)
+      s.show += ((this.view.mode === 'home' && this.entered ? 1 : 0) - s.show) * ease(2)
+      s.t += dt * 0.11 * slow * (1 - s.hover * 0.85) // almost stops while hovered
+      const at = (t, v) => (this.portrait ? v.set(Math.sin(t * 2) * 9, Math.cos(t) * 36, 14 + Math.sin(t) * 16) : v.set(Math.cos(t) * 40, 4 + Math.sin(t * 2) * 9, 14 + Math.sin(t) * 18))
+      at(s.t, s.group.position)
+      s.group.lookAt(at(s.t + 0.06, this.tmp))
+      s.bank.rotation.z = -0.45 + Math.sin(s.t * 2) * 0.2
+      s.group.scale.setScalar(s.show * (1 + s.hover * 0.6))
+      s.group.visible = s.show > 0.01
+    }
+
     // sun: the glow breathes, the two ray layers turn against each other
     const pulse = 1 + Math.sin(u.uTime.value * 0.8) * 0.04
     this.sunGlow.scale.setScalar(50 * pulse)
-    this.sunGlow.material.opacity = u.uDim.value * 0.6
+    this.sunGlow.material.opacity = u.uDim.value * 0.42
     this.sunRays.forEach((rays, i) => {
       rays.material.rotation += dt * (i ? -0.03 : 0.018) * slow
-      rays.material.opacity = u.uDim.value * (i ? 0.26 : 0.4) * (0.85 + 0.15 * Math.sin(u.uTime.value * (0.6 + i * 0.5)))
+      rays.material.opacity = u.uDim.value * (i ? 0.17 : 0.27) * (0.85 + 0.15 * Math.sin(u.uTime.value * (0.6 + i * 0.5)))
     })
 
     this.updateImage(dt)
@@ -1031,6 +1085,9 @@ export class Universe {
       place(moonEls[moon.index], moon.world, moon.r, 14, moon.planet === active && moon.inYear > 0.5)
     }
 
+    const ship = this.ship
+    place(this.getShipEl?.(), ship ? ship.group.position : this.look, ship ? ship.r : 1, 22, !!ship && this.view.mode === 'home' && ship.show > 0.5)
+
     // year labels sit on their ring, all at the same spot of the orbit
     const ringEls = this.getRingEls?.() || []
     this.rings.forEach((ring, i) => {
@@ -1049,7 +1106,7 @@ export class Universe {
         .project(this.camera)
       el.style.visibility = v.z < 1 ? 'visible' : 'hidden'
       el.style.transform = `translate3d(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px, 0)`
-      el.classList.toggle('on', ring.year === this.year)
+      el.classList.toggle('on', ring.year === (this.year ?? this.ringYear))
     })
 
     // map pin: only on the page of its planet, and only on the side we can see

@@ -1,65 +1,66 @@
 <script setup>
 // Section page (Work, Labs): the camera dives into the planet and every
-// project is a labelled moon (see UniverseCanvas.vue). The timeline at the
-// bottom is a filter: drag the handle to a year and only its moons stay.
+// project is a moon on the orbit ring of its year (see UniverseCanvas.vue).
+// The timeline at the bottom runs from the oldest year on the left to the
+// newest on the right, with every project as a small picture above its year.
+// Hovering one lights up its moon, a click flies into it.
 import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import { projectAsset } from '../content'
+import { diveInto } from '../fx/dive'
 import { stage, yearOf } from '../fx/stage'
 
 const site = inject('site')
 const projects = inject('projects')
 const route = useRoute()
+const router = useRouter()
 
 const planet = computed(() => site.planets.find((p) => p.to === route.path))
 const all = computed(() => projects.filter((p) => `/${(p.category || '').toLowerCase()}` === route.path))
-const noun = computed(() => (route.path === '/work' ? 'case' : 'project'))
 
-// timeline runs from the first to the last year that has a project
+// Every year between the first and the last project, also the empty ones.
+// A year gets as much of the line as it has projects ("room"), so its tiles
+// fit next to each other.
 const years = computed(() => {
   const found = all.value.map(yearOf).filter(Boolean)
   if (!found.length) return []
-  const min = Math.min(...found), max = Math.max(...found)
-  return Array.from({ length: max - min + 1 }, (_, i) => min + i)
+  const first = Math.min(...found)
+  const last = Math.max(...found)
+  return Array.from({ length: last - first + 1 }, (_, i) => {
+    const year = first + i
+    const items = all.value.filter((p) => yearOf(p) === year)
+    return { year, items, room: items.length || 0.6 }
+  })
 })
-const counts = computed(() => {
-  const map = {}
-  for (const p of all.value) map[yearOf(p)] = (map[yearOf(p)] || 0) + 1
-  return map
-})
+const room = computed(() => years.value.reduce((sum, y) => sum + y.room, 0))
+const hovered = computed(() => all.value.find((p) => p.slug === stage.hover))
 
-const picked = ref(null) // null = all years
-const dragging = ref(false)
-const slider = computed({
-  get: () => (picked.value == null ? years.value.at(-1) : picked.value),
-  set: (v) => (picked.value = Number(v)),
-})
-// where the handle sits, 0..1
-const position = computed(() => {
-  const span = years.value.length - 1
-  return span < 1 ? 1 : (slider.value - years.value[0]) / span
-})
-const summary = computed(() => {
-  const plural = (n) => `${n} ${noun.value}${n === 1 ? '' : 's'}`
-  if (picked.value == null) return `Showing all ${plural(all.value.length)}`
-  const n = counts.value[picked.value] || 0
-  return n ? `${plural(n)} of ${all.value.length}` : `No ${noun.value}s this year`
-})
-
-function grab() {
-  dragging.value = true
-  picked.value ??= years.value.at(-1)
-  window.addEventListener('pointerup', () => (dragging.value = false), { once: true })
-}
-
+// The label of the hovered project sits right above its tile, also when the
+// hover comes from the moon. Tiles grow from their bottom edge, so the bottom
+// and the middle of a tile stay put while it blows up.
+const timeline = ref(null)
+const label = ref(null) // { x, y } on screen
+const TILE_GROWN = 25 * 2.3
 watch(
-  picked,
-  (year) => {
-    stage.year = year
-    stage.yearPosition = year == null ? 0 : position.value
+  () => stage.hover,
+  (slug) => {
+    const tile = slug && timeline.value?.querySelector(`a[data-slug="${CSS.escape(slug)}"]`)
+    if (!tile) return (label.value = null)
+    const r = tile.getBoundingClientRect()
+    const x = Math.min(Math.max(r.left + r.width / 2, 130), window.innerWidth - 130)
+    label.value = { x, y: r.bottom - TILE_GROWN - 12 }
   },
-  { immediate: true },
 )
-onBeforeUnmount(() => (stage.year = null))
+
+function enter(p) {
+  stage.hover = p.slug
+  stage.ringYear = yearOf(p)
+}
+function leave() {
+  stage.hover = null
+  stage.ringYear = null
+}
+onBeforeUnmount(leave)
 </script>
 
 <template>
@@ -69,52 +70,37 @@ onBeforeUnmount(() => (stage.year = null))
       <p v-if="planet?.hint" class="hint">{{ planet.hint }}</p>
     </div>
 
-    <!-- only without WebGL: the moons are missing, so list the projects -->
-    <ol v-if="stage.loaded && !stage.ready" class="plain">
-      <li v-for="p in all" :key="p.slug" v-show="picked == null || yearOf(p) === picked">
-        <RouterLink :to="`/projects/${p.slug}`">{{ p.title }} <small>{{ p.year }}</small></RouterLink>
-      </li>
-    </ol>
+    <div class="bottom">
+      <p v-if="hovered && label" class="label" :style="{ left: `${label.x}px`, top: `${label.y}px` }" aria-hidden="true">
+        <b>{{ hovered.title }}</b>
+        <span>{{ [hovered.year, hovered.client, hovered.studio].filter(Boolean).join(' · ') }}</span>
+      </p>
 
-    <div v-if="years.length > 1" class="timeline" :class="{ picked: picked != null, dragging }">
-      <div class="readout">
-        <p class="help">
-          <strong>Time travel</strong>
-          Drag the handle to a year. Only the {{ noun }}s from that year stay in orbit.
-        </p>
-        <div class="now">
-          <p v-letters class="year" :class="{ all: picked == null }">{{ picked ?? 'All years' }}</p>
-          <p class="count">{{ summary }}</p>
-        </div>
-      </div>
-
-      <div class="rail">
-        <div class="track">
-          <div class="ticks" aria-hidden="true">
-            <span v-for="y in years" :key="y" :class="{ on: y === picked, empty: !counts[y] }">
-              <i :style="{ height: `${4 + (counts[y] || 0) * 6}px` }"></i>
-              <b>{{ y }}</b>
-            </span>
+      <nav ref="timeline" class="timeline" :aria-label="`${planet?.label} projects by year`">
+        <div class="line" :style="{ minWidth: `${Math.round(room * 46)}px` }">
+          <div v-for="y in years" :key="y.year" class="year" :class="{ empty: !y.items.length, lit: stage.ringYear === y.year }" :style="{ flexGrow: y.room }">
+            <div class="tiles">
+              <a
+                v-for="p in y.items"
+                :key="p.slug"
+                :href="`/projects/${p.slug}`"
+                :class="{ active: stage.hover === p.slug }"
+                :data-slug="p.slug"
+                :aria-label="`${p.title}, ${p.year}`"
+                @click="diveInto(router, p.slug, $event)"
+                @pointerenter="enter(p)"
+                @pointerleave="leave"
+                @focus="enter(p)"
+                @blur="leave"
+              >
+                <img :src="projectAsset(p.slug, p.tile)" alt="" loading="lazy" decoding="async" />
+              </a>
+            </div>
+            <i></i>
+            <b>{{ y.year }}</b>
           </div>
-          <div class="handle" :style="{ left: `${position * 100}%` }" aria-hidden="true">
-            <span>‹</span>
-            <b>{{ picked ?? 'Drag' }}</b>
-            <span>›</span>
-          </div>
-          <input
-            v-model="slider"
-            type="range"
-            :min="years[0]"
-            :max="years.at(-1)"
-            step="1"
-            aria-label="Filter by year"
-            :aria-valuetext="picked == null ? 'All years' : `${picked}, ${summary}`"
-            @pointerdown="grab"
-            @keydown.once="picked ??= years.at(-1)"
-          />
         </div>
-        <button class="reset" :disabled="picked == null" @click="picked = null">Show all</button>
-      </div>
+      </nav>
     </div>
   </section>
 </template>
@@ -131,11 +117,6 @@ onBeforeUnmount(() => (stage.year = null))
 .section.diving {
   opacity: 0;
 }
-.panel {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
 h1 {
   margin: 0;
   font-size: clamp(26px, 3.4vw, 40px);
@@ -150,291 +131,164 @@ h1 {
   color: var(--muted);
 }
 
-.plain {
-  max-height: calc(100% - 300px);
-  margin: 24px 0 0;
-  padding: 0;
-  list-style: none;
-  overflow-y: auto;
-  pointer-events: auto;
-  font-size: 15px;
-}
-.plain a {
-  display: inline-block;
-  padding: 4px 0;
-  color: var(--text);
-}
-.plain a:hover {
-  color: var(--accent);
-}
-.plain small {
-  color: var(--muted);
-}
-
-/* timeline */
-.timeline {
+.bottom {
   position: absolute;
-  left: var(--gutter);
-  right: var(--gutter);
-  bottom: 18px;
+  left: 0;
+  right: 0;
+  bottom: 14px;
 }
-.readout {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 24px;
-  margin-bottom: 10px;
-}
-.help {
-  max-width: 34ch;
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-.help strong {
-  display: block;
-  margin-bottom: 2px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--text);
-}
-.now {
-  text-align: right;
-}
-.year {
-  margin: 0;
-  font-size: clamp(34px, 5vw, 64px);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.08em;
-  margin-right: -0.08em;
-  font-variant-numeric: tabular-nums;
-}
-.year.all {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-style: italic;
-  font-weight: 400;
-  font-size: 22px;
-  letter-spacing: 0;
-  margin-right: 0;
-  color: var(--muted);
-}
-.count {
-  margin: 4px 0 0;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.picked .count {
-  color: var(--accent);
-}
-
-.rail {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding: 0 14px 0 52px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(5, 7, 15, 0.55);
-  backdrop-filter: blur(6px);
-  pointer-events: auto;
-}
-.track {
-  position: relative;
-  flex: 1;
-  height: 62px;
-  margin-right: 32px;
-}
-.ticks {
-  position: absolute;
-  inset: 0 0 8px;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-}
-.ticks span {
+/* name of the hovered project, placed above its tile */
+.label {
+  position: fixed;
+  z-index: 5;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
-  width: 0;
+  width: max-content;
+  max-width: 250px;
+  margin: 0;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(5, 7, 15, 0.86);
+  backdrop-filter: blur(6px);
+  text-align: center;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+  animation: pop 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.label b {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.label span {
+  margin-top: 2px;
   font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--muted);
-  transition: color 0.2s;
 }
-.ticks i {
-  width: 3px;
-  border-radius: 2px;
-  background: currentColor;
-}
-.ticks b {
-  font-weight: 500;
-  letter-spacing: 0.06em;
-}
-.ticks .empty {
-  opacity: 0.35;
-}
-.ticks .on {
-  color: var(--accent);
-}
-.ticks .on b {
-  visibility: hidden; /* the handle shows the year */
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -90%) scale(0.85);
+  }
 }
 
-/* what you drag: the real control is the invisible slider on top */
-.handle {
-  position: absolute;
-  bottom: 2px;
+/* the line itself, with a tick and a label per year */
+.timeline {
+  /* extra room at the top, so a blown-up tile is not cut off */
+  margin-top: -70px;
+  padding: 70px calc(var(--gutter) + 30px) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  pointer-events: none;
+  scrollbar-width: none;
+}
+.line {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: 7px;
-  height: 26px;
-  padding: 0 9px;
-  border: 1.5px solid var(--accent);
-  border-radius: 999px;
-  background: var(--bg);
-  color: var(--accent);
-  font-size: 12px;
-  line-height: 1;
-  white-space: nowrap;
-  transform: translateX(-50%);
-  transition: left 0.25s cubic-bezier(0.3, 1.4, 0.5, 1), background 0.2s, color 0.2s, box-shadow 0.2s;
-  box-shadow: 0 0 0 0 rgba(255, 102, 0, 0.5);
+  height: 66px; /* one row of tiles above the line, the year below */
 }
-.handle b {
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  color: var(--text);
-  font-variant-numeric: tabular-nums;
-}
-.handle::before {
+.line::before {
   content: '';
   position: absolute;
-  left: 50%;
-  bottom: 100%;
-  width: 1.5px;
-  height: 30px;
-  background: linear-gradient(to top, var(--accent), transparent);
+  left: -26px;
+  right: -26px;
+  bottom: 22px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.3) 4%, rgba(255, 255, 255, 0.3) 96%, transparent);
 }
-/* nothing picked yet: the handle asks to be moved */
-.timeline:not(.picked) .handle {
-  animation: nudge 2.2s ease-in-out infinite;
+.year {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
 }
-.timeline:not(.picked) .handle b {
-  text-transform: uppercase;
-  font-size: 10px;
-  letter-spacing: 0.2em;
-}
-.track:hover .handle,
-.dragging .handle,
-.track:focus-within .handle {
-  background: var(--accent);
-  color: #fff;
-  box-shadow: 0 0 0 6px rgba(255, 102, 0, 0.18);
-  animation: none;
-}
-@keyframes nudge {
-  0%,
-  100% {
-    transform: translateX(-50%);
-    box-shadow: 0 0 0 0 rgba(255, 102, 0, 0.45);
-  }
-  50% {
-    transform: translateX(calc(-50% - 12px));
-    box-shadow: 0 0 0 8px rgba(255, 102, 0, 0);
-  }
-}
-
-input[type='range'] {
+.year > i {
   position: absolute;
-  inset: 0;
+  left: calc(50% - 0.5px);
+  bottom: 19px;
+  width: 1px;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.45);
+  transition: background 0.2s, height 0.2s;
+}
+.year > b {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  transition: color 0.2s;
+}
+.year.empty > b,
+.year.empty > i {
+  opacity: 0.4;
+}
+.year.lit > b {
+  color: var(--accent);
+}
+.year.lit > i {
+  height: 11px;
+  background: var(--accent);
+}
+/* projects of the year, side by side above its tick */
+.tiles {
+  position: absolute;
+  left: 50%;
+  bottom: 32px;
+  display: flex;
+  gap: 4px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.tiles a {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 25px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.05);
+  opacity: 0.8;
+  transform-origin: 50% 100%;
+  transition: transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1), border-color 0.2s, opacity 0.2s, box-shadow 0.2s;
+}
+.tiles img {
+  display: block;
   width: 100%;
   height: 100%;
-  margin: 0;
-  appearance: none;
-  background: transparent;
-  opacity: 0;
-  cursor: grab;
+  object-fit: cover;
 }
-.dragging input[type='range'] {
-  cursor: grabbing;
-}
-/* a 1px thumb, so a year sits exactly under the pointer */
-input[type='range']::-webkit-slider-runnable-track {
-  height: 100%;
-}
-input[type='range']::-webkit-slider-thumb {
-  appearance: none;
-  width: 1px;
-  height: 100%;
-}
-input[type='range']::-moz-range-thumb {
-  width: 1px;
-  height: 100%;
-  border: 0;
-}
-
-.reset {
-  flex: none;
-  padding: 7px 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: 10px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: transform 0.25s ease, border-color 0.2s, color 0.2s, opacity 0.2s;
-}
-.reset:disabled {
-  opacity: 0.3;
-  cursor: default;
-}
-.reset:not(:disabled):hover {
+/* hovered here, or its moon is hovered: the tile blows up */
+.tiles a.active,
+.tiles a:hover,
+.tiles a:focus-visible {
+  z-index: 2;
+  opacity: 1;
   border-color: var(--accent);
-  color: var(--accent);
-  transform: scale(1.08);
+  transform: scale(2.3);
+  box-shadow: 0 0 0 2px rgba(255, 102, 0, 0.2), 0 6px 18px rgba(0, 0, 0, 0.6);
 }
 
 @media (max-width: 760px) {
   .section {
     padding-top: 60px;
   }
-  .help {
-    font-size: 11px;
+  .timeline {
+    pointer-events: auto; /* scrolls sideways on small screens */
   }
-  .year {
-    font-size: 30px;
-  }
-  .rail {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 6px;
-    padding: 4px 34px 10px;
-    border-radius: 18px;
-  }
-  .track {
-    flex: none;
-    margin-right: 0;
-  }
-  .reset {
-    align-self: center;
-  }
-  /* too many years for the width: label every second one */
-  .ticks span:nth-child(even) b {
-    visibility: hidden;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .timeline:not(.picked) .handle {
-    animation: none;
+  .tiles a {
+    width: 36px;
+    height: 22px;
   }
 }
 </style>

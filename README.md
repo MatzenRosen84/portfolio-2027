@@ -108,9 +108,9 @@ Other effects:
   stream of particles out of them (`uTrail` in `src/fx/universe.js`). Stars
   and dust are still pushed aside.
 - Work / Labs: every year has its own orbit ring (newest closest to the
-  planet) with the year written on it; a moon shows its title on hover. The timeline is a filter,
-  drag the handle to a year and the other moons disappear. A click on a moon
-  flies the camera into it before the project opens.
+  planet) with the year written on it; a moon shows its title on hover. The timeline at the bottom shows all
+  projects as thumbnails side by side above their year, oldest on the left. A click on a moon or a
+  thumbnail flies the camera into it before the project opens.
 - `src/fx/ambient.js` and `src/fx/sound.js` – the ambient drone, generated in
   the browser (no audio file). The icon in the header switches it.
 - `<FxImage variant="hologram" :cell="5" />` – header image as glowing dots
@@ -125,6 +125,8 @@ Other effects:
 - The newest Work cases get a bigger moon with an orange ring; how many is
   `featuredCases` in `site.json`. `year` there is the copyright year.
 - While one planet is open, the others shrink and move into the distance.
+- A small copy of the game's ship circles the start page (loaded a moment
+  after entering); hovering it shows the way into the game.
 - The sun's position is `sun.position` in `site.json`.
 
 Without WebGL the site still works: Work and Labs show a plain project list,

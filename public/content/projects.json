@@ -2049,31 +2049,6 @@
       ]
     },
     {
-      "slug": "google-glass-hackathon",
-      "title": "Google Glass Hackathon – Trace",
-      "category": "Labs",
-      "year": "2014",
-      "studio": "Ogilvy / DT Digital",
-      "award": "Winner – Sydney 2014",
-      "tech": [
-        "Google Glass",
-        "Voice Recognition",
-        "Web Service"
-      ],
-      "type": [
-        "Hackathon",
-        "Prototype"
-      ],
-      "tile": null,
-      "header": null,
-      "blocks": [
-        {
-          "type": "text",
-          "html": "<p>We built a Google Glass app (Trace) which captures images, recordings and text (via voice recognition), then sends them to a central database via web service, where all the information is presented instantly on a public website. All in 24 hours.</p>\n<p>It's designed to help Red Cross volunteers capture information right in the field during any outbreaks or crisis.</p>\n<p>Our app won the competition. It's supported by DT.</p>"
-        }
-      ]
-    },
-    {
       "slug": "cocktailrobot",
       "title": "Drinkbot 2.0 – Cocktail Roboter",
       "category": "Labs",
