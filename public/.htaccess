@@ -1,8 +1,18 @@
-# Send every unknown path to index.html so links like /projects/xyz
-# work when opened directly (Apache hosting).
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Addresses of the old WordPress site (still in search engines) lead to the
+  # matching new page, for good (301). This only works once the old folders
+  # "blog" and "blog_2017" are deleted from the server; as long as they exist,
+  # their own files answer instead.
+  RewriteRule ^blog_2017/projects/([^/]+)/?$ /projects/$1? [R=301,L]
+  RewriteRule ^blog_2017/about-me/?$ /about? [R=301,L]
+  RewriteRule ^blog_2017/contact-1/?$ /contact? [R=301,L]
+  RewriteRule ^(blog_2017|blog)(/.*)?$ /? [R=301,L]
+
+  # Send every unknown path to index.html so links like /projects/xyz
+  # work when opened directly (Apache hosting).
   RewriteRule ^index\.html$ - [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

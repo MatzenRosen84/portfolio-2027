@@ -198,6 +198,19 @@ void main() {
   push.x /= uAspect;
   p += push;
 
+  // Around that hole the blocks come loose and float like the dust in space:
+  // each one wanders on its own small loop, and the whole neighbourhood
+  // turns slowly around the cursor. The reach is wider than the push.
+  float loose = exp(-dist * dist * 6.0) * uForce * t;
+  vec2 wander = vec2(sin(uTime * 1.3 + aSeed * 40.0), cos(uTime * 1.1 + aSeed * 27.0)) * 0.03
+              + vec2(sin(uTime * 0.37 + aSeed * 11.0), cos(uTime * 0.43 + aSeed * 17.0)) * 0.025;
+  float turn = loose * (0.5 + 0.5 * sin(uTime * 0.6 + aSeed * 6.2831)) * 0.9;
+  vec2 swirl = vec2(d.x * cos(turn) - d.y * sin(turn), d.x * sin(turn) + d.y * cos(turn)) - d;
+  vec2 drift = wander * loose + swirl;
+  drift.x /= uAspect;
+  p += drift;
+  f += loose * 0.25;
+
   gl_Position = vec4(p, 0.0, 1.0);
   gl_PointSize = mix(uPx * 0.5, uPx, t) * (1.0 + f * 1.4);
   vUv = cover(aGrid);
