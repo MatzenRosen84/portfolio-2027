@@ -65,7 +65,6 @@ onBeforeUnmount(() => (stage.year = null))
 <template>
   <section class="section" :class="{ diving: stage.dive }">
     <div class="panel">
-      <RouterLink v-letters to="/" class="back">← Overview</RouterLink>
       <h1 v-letters>{{ planet?.label }}</h1>
       <p v-if="planet?.hint" class="hint">{{ planet.hint }}</p>
     </div>
@@ -125,7 +124,7 @@ onBeforeUnmount(() => (stage.year = null))
   position: relative;
   height: calc(100svh - 64px);
   min-height: 460px;
-  padding: 32px var(--gutter) 0;
+  padding: 72px var(--gutter) 0;
   pointer-events: none;
   transition: opacity 0.4s ease;
 }
@@ -136,17 +135,6 @@ onBeforeUnmount(() => (stage.year = null))
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-}
-.back {
-  margin-bottom: 20px;
-  font-size: 12px;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--muted);
-  pointer-events: auto;
-}
-.back:hover {
-  color: var(--text);
 }
 h1 {
   margin: 0;
@@ -417,7 +405,7 @@ input[type='range']::-moz-range-thumb {
 
 @media (max-width: 760px) {
   .section {
-    padding-top: 12px;
+    padding-top: 60px;
   }
   .help {
     font-size: 11px;

@@ -8,7 +8,8 @@ import { stage } from '../fx/stage'
 const props = defineProps({
   src: { type: String, required: true },
   alt: { type: String, default: '' },
-  // 'blocks' (default) or 'hologram': glowing dots with scan lines
+  // 'blocks' (default), 'hologram' (glowing dots with scan lines) or
+  // 'signal' (dots with rings running outwards)
   variant: { type: String, default: 'blocks' },
   // size of one particle in px, 0 = default
   cell: { type: Number, default: 0 },

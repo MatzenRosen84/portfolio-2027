@@ -85,23 +85,59 @@ h3 {
   color: var(--muted);
 }
 
+/* Buttons and button-like links: a thin pill that swells under the cursor.
+   Put v-letters on the label for the letter effect. */
 .button {
-  display: inline-block;
-  padding: 12px 26px;
-  border: 1px solid var(--accent);
-  background: transparent;
-  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(5, 7, 15, 0.45);
+  backdrop-filter: blur(6px);
+  color: var(--text);
   font: inherit;
-  font-size: 14px;
-  letter-spacing: 0.05em;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
+  white-space: nowrap;
   cursor: pointer;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), border-color 0.25s, background 0.25s, box-shadow 0.25s;
+}
+.button:hover,
+.button:focus-visible {
+  transform: scale(1.1);
+  border-color: var(--accent);
+  background: rgba(255, 102, 0, 0.16);
+  box-shadow: 0 0 0 6px rgba(255, 102, 0, 0.1);
+  text-decoration: none;
+}
+.button .arrow {
+  letter-spacing: 0;
+  color: var(--accent);
+  transition: transform 0.3s ease;
+}
+.button:hover .arrow {
+  transform: translateX(4px);
+}
+.button:hover .arrow.left {
+  transform: translateX(-4px);
 }
 
-.button:hover {
-  background: var(--accent);
-  color: #fff;
+/* the one back button, same place on every page (App.vue) */
+.back {
+  position: absolute;
+  top: 12px;
+  left: var(--gutter);
+  z-index: 3;
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), border-color 0.25s, background 0.25s, box-shadow 0.25s, opacity 0.3s;
+}
+.back.hide {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .tags {
@@ -170,7 +206,9 @@ html:not(.entered) {
 html:not(.entered) .site-header,
 html:not(.entered) main,
 html:not(.entered) .site-footer,
-html:not(.entered) .bodies {
+html:not(.entered) .bodies,
+html:not(.entered) .rings,
+html:not(.entered) .pin {
   opacity: 0 !important;
   visibility: hidden !important;
 }

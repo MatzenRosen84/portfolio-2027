@@ -1,0 +1,2 @@
+# The leaderboard file must not be readable from the web, only through scores.php
+Require all denied

@@ -11,6 +11,7 @@ export function createSiteRouter(site) {
       { path: '/projects/:slug', name: 'project', component: () => import('./views/ProjectView.vue'), props: true },
       { path: '/about', name: 'about', component: () => import('./views/AboutView.vue'), meta: { title: 'About' } },
       { path: '/contact', name: 'contact', component: () => import('./views/ContactView.vue'), meta: { title: 'Contact' } },
+      { path: '/play', name: 'play', component: () => import('./views/PlayView.vue'), meta: { title: 'Signal Run' } },
       { path: '/imprint', name: 'imprint', component: () => import('./views/ImprintView.vue'), meta: { title: 'Imprint' } },
       { path: '/:rest(.*)*', name: 'not-found', component: () => import('./views/NotFoundView.vue'), meta: { title: 'Not found' } },
     ],

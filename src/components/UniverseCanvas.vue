@@ -15,10 +15,32 @@ const router = useRouter()
 const canvas = ref(null)
 const planetEls = ref([])
 const moonEls = ref([])
-let universe
+const pinEl = ref(null)
+const ringEls = ref([])
 
 const planetOf = (path) => site.planets.findIndex((p) => p.to === path)
 const sectionPath = (project) => `/${(project?.category || 'work').toLowerCase()}`
+
+// one orbit per year around each section planet; same order as in universe.js
+const rings = site.planets.flatMap((planet) =>
+  [...new Set(projects.filter((p) => sectionPath(p) === planet.to).map(yearOf))].sort((a, b) => (b || 0) - (a || 0)).map((year) => ({ to: planet.to, year })),
+)
+// the five most recent cases get a bigger moon and a ring around it
+const featured = new Set(
+  projects
+    .filter((p) => p.category === 'Work')
+    .sort((a, b) => (yearOf(b) || 0) - (yearOf(a) || 0))
+    .slice(0, site.featuredCases ?? 5)
+    .map((p) => p.slug),
+)
+// Moons only carry a short name (the client), so a full section stays readable.
+// The whole title shows on hover, or for all moons once a year is picked.
+const shortName = (p) => (p.title.includes(' – ') ? p.title.split(' – ')[0] : p.client || p.title)
+// a planet with "pin" in site.json shows a map marker on its own page
+const pin = site.planets.find((p) => p.pin)?.pin
+const degrees = (value, plus, minus) => `${Math.abs(value).toFixed(2)}° ${value >= 0 ? plus : minus}`
+let universe
+
 
 // what the camera should look at for the current page
 const view = computed(() => {
@@ -44,14 +66,18 @@ function syncImage() {
 onMounted(async () => {
   try {
     const { Universe } = await import('../fx/universe.js')
+    if (!canvas.value) return // unmounted while the chunk was loading
     universe = new Universe(canvas.value, {
       planets: site.planets,
       sun: site.sun,
-      moons: projects.map((p, index) => ({ index, slug: p.slug, to: sectionPath(p), tile: projectAsset(p.slug, p.tile), year: yearOf(p) })),
+      moons: projects.map((p, index) => ({ index, slug: p.slug, to: sectionPath(p), tile: projectAsset(p.slug, p.tile), year: yearOf(p), featured: featured.has(p.slug) })),
       getPlanetEls: () => planetEls.value,
       getMoonEls: () => moonEls.value,
+      getPinEl: () => pinEl.value,
+      getRingEls: () => ringEls.value,
     })
     universe.setEntered(stage.entered)
+    universe.paused = route.name === 'play'
     universe.setView(view.value, true)
     stage.ready = true
     syncImage()
@@ -79,6 +105,7 @@ watch(() => stage.image, syncImage, { flush: 'post' })
 watch(() => stage.hover, (slug) => universe?.setHoverMoon(slug))
 watch(() => [stage.year, stage.yearPosition], ([year, position]) => universe?.setYear(year, position))
 watch(() => stage.dive, (slug) => universe?.setDive(slug))
+watch(() => route.name, (name) => universe && (universe.paused = name === 'play'))
 watch(() => stage.entered, (entered) => universe?.setEntered(entered))
 watch(() => route.fullPath, () => {
   stage.hover = null
@@ -94,6 +121,14 @@ onBeforeUnmount(() => {
 
 <template>
   <canvas ref="canvas" class="universe" aria-hidden="true"></canvas>
+
+  <div v-if="pin" ref="pinEl" class="pin" :class="{ show: view.mode === 'page' && stage.ready }" aria-hidden="true">
+    <i></i>
+    <p>
+      <b>{{ pin.label }}</b>
+      <small>{{ degrees(pin.lat, 'N', 'S') }}, {{ degrees(pin.lon, 'E', 'W') }}</small>
+    </p>
+  </div>
 
   <nav class="bodies" :class="{ show: view.mode === 'home' && stage.ready }" aria-label="Sections">
     <div v-for="(planet, i) in site.planets" :key="planet.to" ref="planetEls" class="body planet">
@@ -111,14 +146,18 @@ onBeforeUnmount(() => {
     </div>
   </nav>
 
+  <div class="rings" :class="{ show: view.mode === 'section' && stage.ready }" aria-hidden="true">
+    <span v-for="ring in rings" :key="ring.to + ring.year" ref="ringEls">{{ ring.year || '' }}</span>
+  </div>
+
   <!-- one label per moon; they are also the keyboard path through a section -->
-  <nav class="bodies" :class="{ show: view.mode === 'section' && stage.ready, dive: stage.dive }" aria-label="Projects">
+  <nav class="bodies" :class="{ show: view.mode === 'section' && stage.ready, dive: stage.dive, full: stage.year != null }" aria-label="Projects">
     <div
       v-for="project in projects"
       :key="project.slug"
       ref="moonEls"
       class="body moon"
-      :class="{ active: stage.hover === project.slug }"
+      :class="{ active: stage.hover === project.slug, featured: featured.has(project.slug) }"
     >
       <a
         :href="`/projects/${project.slug}`"
@@ -129,7 +168,11 @@ onBeforeUnmount(() => {
         @focus="stage.hover = project.slug"
         @blur="stage.hover = null"
       >
-        <span class="name">{{ project.title }}<small v-if="project.year">{{ project.year }}</small></span>
+        <span class="name">
+          <span class="short">{{ shortName(project) }}</span>
+          <span class="full">{{ project.title }}</span>
+          <small v-if="project.year">{{ project.year }}</small>
+        </span>
       </a>
     </div>
   </nav>
@@ -218,7 +261,44 @@ onBeforeUnmount(() => {
 .planet a:focus-visible .hint {
   opacity: 1;
 }
-/* every moon carries its project title; the hovered one is blown up */
+/* year labels on the orbit rings */
+.rings {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.rings.show {
+  opacity: 1;
+}
+.rings:not(.show) span {
+  visibility: hidden !important;
+}
+.rings span {
+  position: absolute;
+  top: -7px;
+  left: -14px;
+  width: 28px;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  color: var(--muted);
+  background: var(--bg);
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+  will-change: transform;
+  transition: color 0.3s;
+}
+.rings span.on {
+  color: var(--accent);
+}
+
+/* moons carry no text; the title shows on hover, or for the few moons that
+   remain once a year is picked */
 .moon .name {
   top: calc(100% + 2px);
   width: max-content;
@@ -231,6 +311,41 @@ onBeforeUnmount(() => {
   text-shadow: 0 0 6px var(--bg), 0 0 14px var(--bg);
   transform-origin: 50% 0;
   transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1), color 0.2s, opacity 0.3s;
+}
+.moon .short {
+  display: none;
+}
+.moon .name {
+  opacity: 0;
+}
+.moon.active .name,
+.bodies.full .moon .name {
+  opacity: 1;
+}
+.moon .short {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 10px;
+}
+/* the latest cases: a thin orange orbit around the moon, brighter label */
+.moon.featured a {
+  box-shadow: 0 0 0 1px rgba(255, 102, 0, 0.55), 0 0 18px rgba(255, 102, 0, 0.18) inset;
+}
+.moon.featured .name {
+  color: #fff;
+  font-weight: 600;
+}
+.moon.featured .short {
+  font-size: 11.5px;
+}
+.moon.featured .short::before {
+  content: '';
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 6px 1px 0;
+  border-radius: 50%;
+  background: var(--accent);
 }
 .moon .name small {
   display: block;
@@ -251,8 +366,79 @@ onBeforeUnmount(() => {
   opacity: 1;
 }
 /* flying into a moon: labels step aside */
-.bodies.dive .name {
+.bodies.dive .moon .name {
   opacity: 0;
+}
+/* map pin on the globe */
+.pin {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 0.5s ease;
+}
+.pin:not(.show) {
+  display: none;
+}
+.pin i {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+}
+.pin i::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  animation: ping 2.4s ease-out infinite;
+}
+/* a short line up to the label */
+.pin p {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  margin: 0;
+  padding: 0 0 26px 12px;
+  border-left: 1px solid var(--accent);
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.pin b {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.pin small {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@keyframes ping {
+  from {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  to {
+    transform: scale(4.5);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pin i::after {
+    animation: none;
+  }
 }
 @media (hover: none) {
   .hint {

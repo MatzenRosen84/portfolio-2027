@@ -59,7 +59,7 @@ watchEffect(() => {
         <strong>{{ prev.title }}</strong>
       </RouterLink>
       <span v-else></span>
-      <RouterLink :to="listPath" class="all">All {{ project.category }}</RouterLink>
+      <RouterLink :to="listPath" class="button all"><span v-letters>All {{ project.category }}</span></RouterLink>
       <RouterLink v-if="next" :to="`/projects/${next.slug}`" class="next">
         <span class="eyebrow">Next project</span>
         <strong>{{ next.title }}</strong>
@@ -69,8 +69,7 @@ watchEffect(() => {
   </article>
 
   <div v-else class="container missing">
-    <h1>Project not found</h1>
-    <RouterLink to="/work" class="button">Back to all projects</RouterLink>
+    <h1 v-letters>Project not found</h1>
   </div>
 </template>
 
@@ -114,22 +113,24 @@ h1 {
 .pager a {
   color: var(--text);
 }
-.pager a:hover strong,
-.pager .all:hover {
+.pager a:hover strong {
   color: var(--accent);
 }
 .pager .eyebrow {
   display: block;
 }
+/* previous / next: the title swells like the other links */
 .pager strong {
+  display: inline-block;
   font-weight: 500;
-  transition: color 0.2s;
+  transition: color 0.2s, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transform-origin: 0 50%;
 }
-.pager .all {
-  font-size: 13px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--muted);
+.pager .next strong {
+  transform-origin: 100% 50%;
+}
+.pager a:hover strong {
+  transform: scale(1.08);
 }
 .pager .next {
   text-align: right;
@@ -161,7 +162,7 @@ h1 {
   .pager .all {
     grid-column: 1 / -1;
     grid-row: 2;
-    text-align: center;
+    justify-self: center;
   }
 }
 </style>

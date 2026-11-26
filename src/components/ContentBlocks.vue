@@ -65,8 +65,12 @@ const isInternal = (href) => href.startsWith('/')
       </div>
 
       <p v-else-if="block.type === 'button'" class="button-row">
-        <RouterLink v-if="isInternal(block.href)" :to="block.href" class="button">{{ block.label }}</RouterLink>
-        <a v-else :href="block.href" class="button" target="_blank" rel="noopener">{{ block.label }}</a>
+        <RouterLink v-if="isInternal(block.href)" :to="block.href" class="button">
+          <span v-letters>{{ block.label }}</span><span class="arrow" aria-hidden="true">→</span>
+        </RouterLink>
+        <a v-else :href="block.href" class="button" target="_blank" rel="noopener">
+          <span v-letters>{{ block.label }}</span><span class="arrow" aria-hidden="true">↗</span>
+        </a>
       </p>
     </template>
   </div>

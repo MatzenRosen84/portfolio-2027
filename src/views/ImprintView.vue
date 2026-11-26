@@ -22,7 +22,7 @@ onMounted(async () => {
 
 <style scoped>
 .imprint {
-  padding-top: 72px;
+  padding-top: 88px;
   max-width: 860px;
   font-size: 15px;
 }

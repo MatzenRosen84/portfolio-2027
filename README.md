@@ -107,15 +107,51 @@ Other effects:
 - Planets and moons keep their shape under the cursor; it only draws a thin
   stream of particles out of them (`uTrail` in `src/fx/universe.js`). Stars
   and dust are still pushed aside.
-- Work / Labs: every moon carries its project title. The timeline is a filter,
+- Work / Labs: every year has its own orbit ring (newest closest to the
+  planet) with the year written on it; a moon shows its title on hover. The timeline is a filter,
   drag the handle to a year and the other moons disappear. A click on a moon
   flies the camera into it before the project opens.
 - `src/fx/ambient.js` and `src/fx/sound.js` – the ambient drone, generated in
   the browser (no audio file). The icon in the header switches it.
 - `<FxImage variant="hologram" :cell="5" />` – header image as glowing dots
   (used for the portrait on the About page).
+- `src/components/ContactMap.vue` – line map of Cologne in the Contact header,
+  drawn from `public/content/site/cologne-map.json` (OpenStreetMap data, so
+  the credit link has to stay).
+- `<FxImage variant="signal" />` – header image as dots with rings running
+  outwards (not used on a page at the moment).
+- The Contact planet is a globe: `"earth": true` and `"pin": { lat, lon }` on a
+  planet in `site.json`. The land map is `src/fx/earth.js`.
+- The newest Work cases get a bigger moon with an orange ring; how many is
+  `featuredCases` in `site.json`. `year` there is the copyright year.
+- While one planet is open, the others shrink and move into the distance.
 - The sun's position is `sun.position` in `site.json`.
 
 Without WebGL the site still works: Work and Labs show a plain project list,
 header images are normal images. With "reduce motion" switched on, everything
 slows down, the image appears at once and the fly-in to a moon is skipped.
+
+## Game and leaderboard
+
+`/play` is a small free-flight game (`src/game/game.js`, page in
+`src/views/PlayView.vue`). The button for it is on the start page. Its planets
+are the ones from `site.json`.
+
+The ship models are in `public/content/game/`: `x-wing.glb` ("X-wing" by
+Todor) and `tie-fighter.glb` ("Low Poly Tie Fighter" by tolotedesign), both
+from Sketchfab under CC BY 4.0 – the credit under the leaderboard has to stay.
+They start loading when the game page opens. To use other models, change
+`MODELS` at the top of `PlayView.vue`.
+
+The leaderboard is the only part of the site that needs a server:
+`public/api/scores.php` stores the scores in `api/data/scores.json` next to
+itself. Requirements: PHP 7.0 or newer, and the `api/data` folder must be
+writable by PHP. Nothing else to set up, no database.
+
+- When you upload a new build, do not delete `api/data/` on the server,
+  otherwise the scores are gone.
+- To remove an entry, edit `api/data/scores.json` on the server.
+- Without PHP the game still works; scores are then kept in the visitor's
+  browser only and the page says so.
+- `npm run dev` has no PHP. A stand-in in `vite.config.js` answers the same
+  address and writes to `.scores.dev.json`.

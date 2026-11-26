@@ -10,12 +10,12 @@ const site = inject('site')
   <section class="home">
     <div class="greeting">
       <p v-letters class="role">{{ site.role }}</p>
-      <h1 v-letters>
-        <template v-for="(line, i) in site.hero.headline" :key="i"><br v-if="i" />{{ line }}</template>
-      </h1>
     </div>
     <p class="note">{{ site.hero.note }}</p>
-    <RouterLink to="/imprint" class="imprint">Imprint</RouterLink>
+    <div class="corner">
+      <RouterLink to="/play" class="button play"><span class="arrow" aria-hidden="true">▸</span><span v-letters>Let's play</span></RouterLink>
+      <RouterLink v-letters to="/imprint" class="imprint">Imprint</RouterLink>
+    </div>
   </section>
 </template>
 
@@ -33,18 +33,12 @@ const site = inject('site')
   max-width: 30ch;
 }
 .role {
-  margin: 0 0 10px;
+  margin: 0;
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.42em;
   text-transform: uppercase;
   color: var(--muted);
-}
-h1 {
-  margin: 0;
-  font-size: clamp(20px, 2.4vw, 30px);
-  font-weight: 400;
-  line-height: 1.4;
 }
 .note {
   position: absolute;
@@ -58,10 +52,20 @@ h1 {
   color: var(--muted);
   animation: breathe 3.5s ease-in-out infinite;
 }
-.imprint {
+.corner {
   position: absolute;
   right: var(--gutter);
-  bottom: 24px;
+  bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  pointer-events: auto;
+}
+.play {
+  padding: 8px 14px;
+  font-size: 10px;
+}
+.imprint {
   font-size: 12px;
   letter-spacing: 0.2em;
   text-transform: uppercase;

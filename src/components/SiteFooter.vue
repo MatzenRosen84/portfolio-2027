@@ -6,7 +6,7 @@ const site = inject('site')
 
 <template>
   <footer class="site-footer">
-    <span>© {{ site.name }} {{ new Date().getFullYear() }}</span>
+    <span>© {{ site.name }} {{ site.year || new Date().getFullYear() }}</span>
     <a :href="`mailto:${site.email}`">{{ site.email }}</a>
     <RouterLink to="/imprint">Imprint</RouterLink>
   </footer>

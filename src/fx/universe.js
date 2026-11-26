@@ -9,6 +9,7 @@
 // Everything is drawn as points. Motion happens in the vertex shaders, the
 // CPU only moves the camera, the orbits and a few uniforms.
 import * as THREE from 'three'
+import { isLand, onSphere } from './earth'
 
 const POINT_VERT = /* glsl */ `
 uniform float uTime;
@@ -137,7 +138,7 @@ uniform float uPx;        // size of one block in px
 uniform float uImgAspect;
 uniform float uRectAspect;
 uniform vec2 uMouse;
-uniform float uHolo;      // 1 = hologram look
+uniform float uHolo;      // 1 = hologram look, 2 = signal look
 uniform sampler2D uTex;
 
 attribute vec2 aGrid;     // position of the block inside the image, 0..1
@@ -146,6 +147,7 @@ attribute float aSeed;
 varying vec2 vUv;
 varying float vT;
 varying float vF;
+varying float vWave;
 
 float hash(float n) { return fract(sin(n) * 43758.5453); }
 
@@ -201,6 +203,13 @@ void main() {
   vUv = cover(aGrid);
   vT = t;
   vF = f + band * 0.6;
+  vWave = 0.0;
+  if (uHolo > 1.5) {
+    // rings run outwards from the middle of the picture, like a radio signal
+    vec2 c = (aGrid - 0.5) * vec2(uRectAspect, 1.0);
+    vWave = smoothstep(0.2, 1.0, sin(length(c) * 24.0 - uTime * 2.0));
+    gl_PointSize *= 0.5 + 0.6 * vWave;
+  }
 }
 `
 
@@ -216,6 +225,7 @@ uniform vec3 uColor;
 varying vec2 vUv;
 varying float vT;
 varying float vF;
+varying float vWave;
 
 void main() {
   vec2 pc = gl_PointCoord;
@@ -227,6 +237,15 @@ void main() {
     texture2D(uTex, vUv, uBias).g,
     texture2D(uTex, vUv - vec2(split, 0.0), uBias).b
   );
+  if (uHolo > 1.5) {
+    // dots in the blue of the globe; the crest of each ring lights up orange
+    float shape = smoothstep(0.5, 0.3, length(pc - 0.5));
+    float l = dot(img, vec3(0.299, 0.587, 0.114));
+    vec3 tint = mix(vec3(0.3, 0.55, 1.0), vec3(1.0, 0.5, 0.15), vWave);
+    vec3 signal = mix(tint * l * 1.7, img, 0.3) * (0.55 + 0.65 * vWave);
+    gl_FragColor = vec4(mix(uColor * 0.5, signal, uTexMix), uAlpha * shape * mix(0.6, 1.0, vT));
+    return;
+  }
   if (uHolo > 0.5) {
     // glowing dots, tinted, with scan lines running through and a slight flicker
     float glow = smoothstep(0.5, 0.1, length(pc - 0.5));
@@ -261,10 +280,12 @@ function pointCloud(positions, sizes, seeds) {
 export class Universe {
   // planets: site.json -> planets
   // moons:   [{ index, slug, to, tile, year }] – "to" is the path of its planet
-  constructor(canvas, { planets, moons, sun, getPlanetEls, getMoonEls }) {
+  constructor(canvas, { planets, moons, sun, getPlanetEls, getMoonEls, getPinEl, getRingEls }) {
     this.canvas = canvas
     this.getPlanetEls = getPlanetEls
     this.getMoonEls = getMoonEls
+    this.getPinEl = getPinEl
+    this.getRingEls = getRingEls
     this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     this.small = Math.min(window.innerWidth, window.innerHeight) < 700
 
@@ -305,6 +326,8 @@ export class Universe {
     this.camLook = new THREE.Vector3()
     this.look = new THREE.Vector3()
     this.tmp = new THREE.Vector3()
+    this.tmp2 = new THREE.Vector3()
+    this.tmp3 = new THREE.Vector3()
     this.last = performance.now()
     this.loader = new THREE.TextureLoader()
     this.image = null
@@ -402,8 +425,8 @@ export class Universe {
 
     const glow = document.createElement('canvas')
     glow.width = glow.height = 256
-    let ctx = glow.getContext('2d')
-    let g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128)
+    const ctx = glow.getContext('2d')
+    const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128)
     g.addColorStop(0, 'rgba(255,240,222,1)')
     g.addColorStop(0.1, 'rgba(255,196,138,0.6)')
     g.addColorStop(0.4, 'rgba(255,120,60,0.12)')
@@ -411,55 +434,94 @@ export class Universe {
     ctx.fillStyle = g
     ctx.fillRect(0, 0, 256, 256)
 
-    // thin wedges of different length, fading out towards the tip
+    this.sun = new THREE.Group()
+    this.sunGlow = sprite(glow, 50)
+    // Thin wedges of different length, fading out towards the tip.
+    // Drawn large, as plain light on black (no transparency) and slightly
+    // blurred: small or see-through versions show steps when scaled up.
     const rayCanvas = (count, seed) => {
+      const size = this.small ? 1024 : 2048
       const c = document.createElement('canvas')
-      c.width = c.height = 512
-      ctx = c.getContext('2d')
-      ctx.translate(256, 256)
+      c.width = c.height = size
+      const x = c.getContext('2d')
+      x.fillStyle = '#000'
+      x.fillRect(0, 0, size, size)
+      x.translate(size / 2, size / 2)
+      x.scale(size / 512, size / 512)
+      x.globalCompositeOperation = 'lighter'
+      x.filter = `blur(${size / 1024}px)`
       let n = seed
       const rnd = () => ((n = (n * 16807) % 2147483647) - 1) / 2147483646
       for (let i = 0; i < count; i++) {
         const a = rnd() * Math.PI * 2
         const len = 90 + rnd() * rnd() * 166
         const half = 0.004 + rnd() * 0.03
-        g = ctx.createRadialGradient(0, 0, 0, 0, 0, len)
-        g.addColorStop(0, `rgba(255,224,190,${0.1 + rnd() * 0.3})`)
-        g.addColorStop(1, 'rgba(255,170,110,0)')
-        ctx.fillStyle = g
-        ctx.beginPath()
-        ctx.moveTo(0, 0)
-        ctx.lineTo(Math.cos(a - half) * len, Math.sin(a - half) * len)
-        ctx.lineTo(Math.cos(a + half) * len, Math.sin(a + half) * len)
-        ctx.fill()
+        const light = 0.1 + rnd() * 0.3
+        const fade = x.createRadialGradient(0, 0, 0, 0, 0, len)
+        fade.addColorStop(0, `rgb(${255 * light}, ${224 * light}, ${190 * light})`)
+        fade.addColorStop(0.5, `rgb(${255 * light * 0.5}, ${197 * light * 0.5}, ${150 * light * 0.5})`)
+        fade.addColorStop(1, '#000')
+        x.fillStyle = fade
+        x.beginPath()
+        x.moveTo(0, 0)
+        x.lineTo(Math.cos(a - half) * len, Math.sin(a - half) * len)
+        x.lineTo(Math.cos(a + half) * len, Math.sin(a + half) * len)
+        x.fill()
       }
       return c
     }
 
-    this.sun = new THREE.Group()
-    this.sunGlow = sprite(glow, 60)
     this.sunRays = [sprite(rayCanvas(70, 7), 230), sprite(rayCanvas(40, 99), 150)]
+    for (const rays of this.sunRays) {
+      rays.material.map.anisotropy = this.renderer.capabilities.getMaxAnisotropy()
+    }
     this.sun.add(...this.sunRays, this.sunGlow)
     this.scene.add(this.sun)
   }
 
   buildPlanet(cfg) {
     const r = cfg.radius || 8
-    const count = Math.round(r * r * (this.small ? 30 : 60))
+    // "earth": true turns the planet into a globe: many small dots, land in
+    // one colour, a thinner layer of sea in another
+    const earth = !!cfg.earth
+    const count = Math.round(r * r * (this.small ? 30 : 60) * (earth ? 7 : 1))
     const pos = [], size = [], seed = []
+    const lpos = [], lsize = [], lseed = []
     for (let i = 0; i < count; i++) {
       // even spread over the sphere, slightly roughened
       const y = 1 - (i / (count - 1)) * 2
       const ring = Math.sqrt(1 - y * y)
       const a = i * GOLDEN
+      const x = Math.cos(a) * ring, z = Math.sin(a) * ring
+      if (earth) {
+        const land = isLand((Math.asin(y) * 180) / Math.PI, (Math.atan2(x, z) * 180) / Math.PI)
+        if (land) {
+          lpos.push(x * r, y * r, z * r)
+          lsize.push(r * (0.009 + Math.random() * 0.008))
+          lseed.push(Math.random())
+        } else if (i % 3 === 0) {
+          pos.push(x * r, y * r, z * r)
+          size.push(r * (0.006 + Math.random() * 0.006))
+          seed.push(Math.random())
+        }
+        continue
+      }
       const rr = r * (1 + (Math.random() - 0.5) * 0.03)
-      pos.push(Math.cos(a) * ring * rr, y * rr, Math.sin(a) * ring * rr)
+      pos.push(x * rr, y * rr, z * rr)
       size.push(r * (0.012 + Math.random() * 0.02))
       seed.push(Math.random())
     }
     const color = cfg.color || '#ffffff'
     const group = new THREE.Group()
-    const mats = [this.addPoints(pointCloud(pos, size, seed), this.material(color, { uLit: { value: 1 }, uTrail: { value: 1 } }), group).material]
+    const body = () => this.material(color, { uLit: { value: 1 }, uTrail: { value: 1 } })
+    const mats = [this.addPoints(pointCloud(pos, size, seed), body(), group).material]
+    if (earth) {
+      const land = body()
+      land.uniforms.uColor.value.set(cfg.land || '#bfe6a0')
+      mats.push(this.addPoints(pointCloud(lpos, lsize, lseed), land, group).material)
+    }
+    // "pin": { lat, lon } marks a place; the globe turns it towards the visitor
+    const pin = cfg.pin ? new THREE.Vector3(...onSphere(cfg.pin.lat, cfg.pin.lon, r * 1.01)) : null
 
     if (cfg.ring) {
       const rp = [], rs = [], rseed = []
@@ -482,9 +544,10 @@ export class Universe {
     const system = new THREE.Group()
     system.rotation.order = 'ZXY'
     system.rotation.set(tiltX, 0, tiltZ)
+    const tiltQ = system.quaternion.clone() // the plane the moons orbit in
     this.scene.add(group, system)
 
-    return { cfg, r, color, group, system, mats, hover: 0, spin: 0.04 + Math.random() * 0.05, orbitMax: r * 2, texturesLoaded: false, base: new THREE.Vector3(...(cfg.position || [0, 0, 0])) }
+    return { cfg, r, color, group, system, tiltQ, mats, pin, home: new THREE.Vector3(), awayDir: new THREE.Vector3(), away: 0, k: 1, hover: 0, spin: 0.04 + Math.random() * 0.05, orbitMax: r * 2, texturesLoaded: false, base: new THREE.Vector3(...(cfg.position || [0, 0, 0])) }
   }
 
   buildMoons(list) {
@@ -504,36 +567,55 @@ export class Universe {
     this.moonGeometry = pointCloud(pos, size, seed)
     this.moonGeometry.setAttribute('aUv', new THREE.Float32BufferAttribute(uv, 2))
 
+    // Every year has its own orbit, the newest closest to the planet. A thin
+    // line shows the orbit; its year label is an HTML element (placeLabels).
+    const circle = []
+    for (let i = 0; i < 160; i++) circle.push(Math.cos((i / 160) * Math.PI * 2), 0, Math.sin((i / 160) * Math.PI * 2))
+    const circleGeometry = new THREE.BufferGeometry()
+    circleGeometry.setAttribute('position', new THREE.Float32BufferAttribute(circle, 3))
+
     const moons = []
+    this.rings = []
     for (const planet of this.planets) {
       const own = list.filter((m) => m.to === planet.cfg.to)
-      const rings = Math.max(1, Math.ceil(own.length / 8))
-      const perRing = Math.ceil(own.length / rings)
-      own.forEach((m, j) => {
-        const ring = Math.floor(j / perRing)
-        const inRing = Math.min(perRing, own.length - ring * perRing)
-        const group = new THREE.Group()
-        const mat = this.material(
-          planet.color,
-          { uLit: { value: 1 }, uTrail: { value: 1 }, uTex: { value: null }, uTexMix: { value: 0 }, uAlpha: { value: 1 } },
-          { MOON: 1 },
-        )
-        this.addPoints(this.moonGeometry, mat, group)
-        planet.system.add(group)
-        const orbit = planet.r * (1.9 + 0.6 * ring)
+      const years = [...new Set(own.map((m) => m.year))].sort((x, y) => (y || 0) - (x || 0))
+      years.forEach((year, ring) => {
+        const orbit = planet.r * (1.75 + 0.42 * ring)
         planet.orbitMax = Math.max(planet.orbitMax, orbit)
-        moons.push({
-          ...m,
-          planet,
-          group,
-          mat,
-          r: planet.r * (0.17 + Math.random() * 0.05),
-          orbit,
-          angle: ((j % perRing) / inRing) * Math.PI * 2 + ring * 0.5,
-          speed: 0.05 / (1 + ring * 0.4),
-          hover: 0,
-          inYear: 1,
-          world: new THREE.Vector3(),
+        const line = new THREE.LineLoop(
+          circleGeometry,
+          new THREE.LineBasicMaterial({ color: planet.color, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false }),
+        )
+        line.scale.setScalar(orbit)
+        line.visible = false
+        line.frustumCulled = false
+        planet.system.add(line)
+        this.rings.push({ planet, year, orbit, line, opacity: 0 })
+
+        const inRing = own.filter((m) => m.year === year)
+        inRing.forEach((m, j) => {
+          const group = new THREE.Group()
+          const mat = this.material(
+            planet.color,
+            { uLit: { value: 1 }, uTrail: { value: 1 }, uTex: { value: null }, uTexMix: { value: 0 }, uAlpha: { value: 1 } },
+            { MOON: 1 },
+          )
+          this.addPoints(this.moonGeometry, mat, group)
+          planet.system.add(group)
+          moons.push({
+            ...m,
+            planet,
+            group,
+            mat,
+            r: planet.r * (0.12 + Math.random() * 0.03) * (m.featured ? 1.4 : 1),
+            orbit,
+            // spread over the ring, each ring starting somewhere else
+            angle: (j / inRing.length) * Math.PI * 2 + ring * 2.4,
+            speed: 0.045 / (1 + ring * 0.22),
+            hover: 0,
+            inYear: 1,
+            world: new THREE.Vector3(),
+          })
         })
       })
     }
@@ -565,6 +647,7 @@ export class Universe {
       if (portrait) p.group.position.set(p.base.y * 1.1, -p.base.x * 0.95, p.base.z)
       else p.group.position.copy(p.base)
       p.system.position.copy(p.group.position)
+      p.home.copy(p.group.position)
       maxX = Math.max(maxX, Math.abs(p.group.position.x) + p.r * 1.6)
       maxY = Math.max(maxY, Math.abs(p.group.position.y) + p.r * 1.9)
     }
@@ -685,7 +768,8 @@ export class Universe {
     this.disposeImage()
     const rect = el.getBoundingClientRect()
     if (!rect.width || !rect.height) return
-    const holo = variant === 'hologram'
+    const look = variant === 'hologram' ? 1 : variant === 'signal' ? 2 : 0
+    const holo = look > 0 // drawn as light: dots are added to what is behind
     const cell = cellSize || (this.small ? 7 : 8)
     const cols = Math.max(8, Math.round(rect.width / cell))
     const rows = Math.max(6, Math.round(rect.height / cell))
@@ -733,7 +817,7 @@ export class Universe {
         uTexMix: { value: 0 },
         uAlpha: { value: 1 },
         uBias: { value: 0 },
-        uHolo: { value: holo ? 1 : 0 },
+        uHolo: { value: look },
         uColor: { value: new THREE.Color(from?.planet?.color || from?.color || '#9fb6ff') },
       },
       blending: holo ? THREE.AdditiveBlending : THREE.NormalBlending,
@@ -813,6 +897,7 @@ export class Universe {
     const now = performance.now()
     const dt = Math.min((now - this.last) / 1000, 0.05)
     this.last = now
+    if (this.paused) return // something else is drawing over it (the game)
     const u = this.shared
     const slow = this.reduced ? 0.2 : 1
     u.uTime.value += dt * (this.reduced ? 0.15 : 1)
@@ -831,11 +916,34 @@ export class Universe {
 
     // planets
     const active = this.view.mode === 'section' ? this.planets[this.view.planet] : null
+    // while one planet is in focus the others shrink and drift into the distance
+    const focus = this.view.mode === 'home' ? null : this.planets[this.view.planet]
     this.planets.forEach((p, i) => {
-      p.group.rotation.y += dt * p.spin * slow
+      const leave = focus && p !== focus
+      if (leave) p.awayDir.copy(p.home).sub(focus.home).setZ(0).normalize()
+      p.away += ((leave ? 1 : 0) - p.away) * ease(2.2)
+      p.k = 1 - p.away * 0.6
+      p.group.position.copy(p.home).addScaledVector(p.awayDir, p.away * 45)
+      p.group.position.z -= p.away * 80
+      p.system.position.copy(p.group.position)
+      p.group.scale.setScalar(p.k)
+      p.system.scale.setScalar(p.k)
+      if (p.pin && this.view.mode === 'page' && this.view.planet === i) {
+        // on its own page the globe stops with the pinned place facing the camera
+        const facing = this.portrait ? 0 : -0.41
+        const target = facing - THREE.MathUtils.degToRad(p.cfg.pin.lon) + Math.sin(u.uTime.value * 0.25) * 0.1
+        const turn = Math.PI * 2
+        const diff = ((((target - p.group.rotation.y) % turn) + turn + Math.PI) % turn) - Math.PI
+        p.group.rotation.y += diff * ease(1.6)
+      } else {
+        p.group.rotation.y += dt * p.spin * slow
+      }
       p.system.rotation.y = u.uTravel.value
       p.hover += ((this.hoverPlanet === i ? 1 : 0) - p.hover) * ease(6)
-      for (const m of p.mats) m.uniforms.uHover.value = p.hover
+      for (const m of p.mats) {
+        m.uniforms.uHover.value = p.hover
+        m.uniforms.uSizeMul.value = p.k
+      }
     })
 
     // moons: orbits slow down while one is hovered, and almost stop on a project page
@@ -857,13 +965,19 @@ export class Universe {
       const scale = moon.r * this.moonSize * (0.1 + 0.9 * moon.inYear) * boost * (1 + moon.hover * 0.45)
       moon.group.scale.setScalar(scale)
       const mu = moon.mat.uniforms
-      mu.uSizeMul.value = scale
+      mu.uSizeMul.value = scale * moon.planet.k
       mu.uHover.value = moon.hover
       if (moon.texReady) mu.uTexMix.value = Math.min(0.85, mu.uTexMix.value + dt)
       // the moon dissolves while its particles form the header image
       let alphaTarget = moon.inYear
       if (source === moon) alphaTarget = 1 - Math.min(1, this.image.morph * 3)
       mu.uAlpha.value += (alphaTarget - mu.uAlpha.value) * ease(6)
+    }
+    for (const ring of this.rings) {
+      const target = ring.planet !== active ? 0 : this.year == null ? 0.2 : ring.year === this.year ? 0.65 : 0.07
+      ring.opacity += (target - ring.opacity) * ease(4)
+      ring.line.material.opacity = ring.opacity * (this.dive ? 0.3 : 1)
+      ring.line.visible = ring.opacity > 0.01
     }
     this.scene.updateMatrixWorld()
     for (const moon of this.moons) moon.group.getWorldPosition(moon.world)
@@ -882,11 +996,11 @@ export class Universe {
 
     // sun: the glow breathes, the two ray layers turn against each other
     const pulse = 1 + Math.sin(u.uTime.value * 0.8) * 0.04
-    this.sunGlow.scale.setScalar(60 * pulse)
-    this.sunGlow.material.opacity = u.uDim.value
+    this.sunGlow.scale.setScalar(50 * pulse)
+    this.sunGlow.material.opacity = u.uDim.value * 0.6
     this.sunRays.forEach((rays, i) => {
       rays.material.rotation += dt * (i ? -0.03 : 0.018) * slow
-      rays.material.opacity = u.uDim.value * (i ? 0.45 : 0.7) * (0.85 + 0.15 * Math.sin(u.uTime.value * (0.6 + i * 0.5)))
+      rays.material.opacity = u.uDim.value * (i ? 0.26 : 0.4) * (0.85 + 0.15 * Math.sin(u.uTime.value * (0.6 + i * 0.5)))
     })
 
     this.updateImage(dt)
@@ -915,6 +1029,44 @@ export class Universe {
     const moonEls = this.getMoonEls() || []
     for (const moon of this.moons) {
       place(moonEls[moon.index], moon.world, moon.r, 14, moon.planet === active && moon.inYear > 0.5)
+    }
+
+    // year labels sit on their ring, all at the same spot of the orbit
+    const ringEls = this.getRingEls?.() || []
+    this.rings.forEach((ring, i) => {
+      const el = ringEls[i]
+      if (!el) return
+      if (ring.planet !== active || this.dive) {
+        el.style.visibility = 'hidden'
+        return
+      }
+      const p = ring.planet
+      const v = this.tmp
+        .set(Math.cos(2.5) * ring.orbit, 0, Math.sin(2.5) * ring.orbit)
+        .multiplyScalar(p.k)
+        .applyQuaternion(p.tiltQ)
+        .add(p.system.position)
+        .project(this.camera)
+      el.style.visibility = v.z < 1 ? 'visible' : 'hidden'
+      el.style.transform = `translate3d(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px, 0)`
+      el.classList.toggle('on', ring.year === this.year)
+    })
+
+    // map pin: only on the page of its planet, and only on the side we can see
+    const pinEl = this.getPinEl?.()
+    if (pinEl) {
+      const p = this.view.mode === 'page' ? this.planets[this.view.planet] : null
+      if (!p?.pin) {
+        pinEl.style.visibility = 'hidden'
+      } else {
+        const world = p.group.localToWorld(this.tmp2.copy(p.pin))
+        const out = this.tmp.copy(world).sub(p.group.position)
+        const front = out.dot(this.tmp3.copy(this.camera.position).sub(world)) > 0
+        const v = this.tmp.copy(world).project(this.camera)
+        pinEl.style.visibility = 'visible'
+        pinEl.style.opacity = front && v.z < 1 ? 1 : 0
+        pinEl.style.transform = `translate3d(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px, 0)`
+      }
     }
   }
 

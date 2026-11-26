@@ -1,7 +1,6 @@
 <template>
   <section class="container">
-    <h1>Page not found</h1>
-    <RouterLink to="/" class="button">Back to the start page</RouterLink>
+    <h1 v-letters>Page not found</h1>
   </section>
 </template>
 

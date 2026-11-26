@@ -919,6 +919,247 @@
       ]
     },
     {
+      "slug": "flipdot-unity-plugin",
+      "title": "Flipdot – Unity Plugin",
+      "category": "Labs",
+      "year": "2026",
+      "studio": "Bora Studios",
+      "tech": [
+        "Unity",
+        "Flip-dot display",
+        "C#"
+      ],
+      "type": [
+        "Prototype",
+        "Hardware"
+      ],
+      "tile": "tile.jpg",
+      "header": "tile.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video-01.mp4",
+          "poster": "tile.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Arcade classics on mechanical pixels</h2><p>A Unity plugin for flip-dot displays: whatever Unity renders is sent to the panel, where every segment physically flips over. We tried it out with Pong and a few other arcade classics, which suit the low resolution well.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "aspect": "16/9",
+          "items": [
+            {
+              "type": "image",
+              "src": "image-01.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-02.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-03.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-04.jpg"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "label": "Article at Bora Studios",
+          "href": "https://www.borastudios.com/lab/flipdot-unity-plugin-arcade-classics-unity"
+        }
+      ]
+    },
+    {
+      "slug": "in-camera-vfx",
+      "title": "In-Camera VFX – Interfaces for Live Action",
+      "category": "Labs",
+      "year": "2025",
+      "studio": "Bora Studios",
+      "tech": [
+        "Camera tracking",
+        "Hand tracking",
+        "Transparent OLED",
+        "DMX",
+        "ArtNet"
+      ],
+      "type": [
+        "Prototype",
+        "Virtual Production"
+      ],
+      "tile": "tile.jpg",
+      "header": "tile.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video-01.mp4",
+          "poster": "tile.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Interfaces the actors can really use</h2><p>A system for live-action shoots: the protagonists operate real interfaces on set instead of acting in front of an empty screen. The interfaces run on different hardware outputs, here a transparent OLED, and are controlled via DMX, ArtNet or sockets.</p><p>With camera tracking the interface seems to pop out of the display, so the holographic look is already in the camera image and does not have to be added in post.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "aspect": "16/9",
+          "items": [
+            {
+              "type": "image",
+              "src": "image-01.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-02.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-03.jpg"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "label": "Article at Bora Studios",
+          "href": "https://www.borastudios.com/lab/in-camera-vfx-interfaces-for-live-action-productions"
+        }
+      ]
+    },
+    {
+      "slug": "wavy-outrun",
+      "title": "Wavy Outrun – Sandbox Game",
+      "category": "Labs",
+      "year": "2024",
+      "studio": "Bora Studios",
+      "tech": [
+        "Unity",
+        "Azure Kinect",
+        "VFX Graph"
+      ],
+      "type": [
+        "Game Jam",
+        "Installation"
+      ],
+      "tile": "tile.jpg",
+      "header": "tile.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video-01.mp4",
+          "poster": "tile.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Dig real sand, steer a speedboat</h2><p>Wavy Outrun came out of the Bora Studios game jam 2024. Players dig through a box of real sand to shape the course for a synthwave speedboat in the virtual world. Dodge the obstacles, grab the speed boosts and ride the waves for the high score.</p><p>The look borrows from synthwave and retrowave games: an animated grid around the terrain, a huge sun as the main light and a UI reduced to what you need while playing.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "aspect": "16/9",
+          "items": [
+            {
+              "type": "image",
+              "src": "image-01.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-02.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-03.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-04.jpg"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<h2>How it works</h2><p>Built in Unity 2023.2 with the new water system for the waves and everything that floats on them. An Azure Kinect scans the sand from above, and a VFX Graph turns the height map into coloured particles that are projected back onto the terrain.</p><p>The hardest parts were not in the code. Kinetic sand was too expensive and home-made mixtures did not hold, so we ended up with filter sand for garden ponds. The sandbox itself is a raised-bed frame from the garden centre: quick to set up and sturdy.</p>"
+        },
+        {
+          "type": "video",
+          "src": "video-02.mp4"
+        },
+        {
+          "type": "button",
+          "label": "Article at Bora Studios",
+          "href": "https://www.borastudios.com/lab/wavy-outrun-game-jam-2024"
+        }
+      ]
+    },
+    {
+      "slug": "led-stage",
+      "title": "LED Stage – Live Footage + Real-time 3D",
+      "category": "Labs",
+      "year": "2023",
+      "studio": "Bora Studios",
+      "tech": [
+        "Unreal Engine 5.1",
+        "TouchDesigner",
+        "ESP32",
+        "DMX",
+        "NDI",
+        "MetaHuman"
+      ],
+      "type": [
+        "Prototype",
+        "Virtual Production"
+      ],
+      "tile": "tile.jpg",
+      "header": "tile.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video-01.mp4",
+          "poster": "tile.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<h2>The smallest LED stage on earth</h2><p>We combined physical LED panels with a virtual set that is lit in real time. A live video feed runs on the panels and goes to the virtual production at the same moment, so light and reflections match in the real world and in the render.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "aspect": "16/9",
+          "items": [
+            {
+              "type": "image",
+              "src": "image-01.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-02.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-03.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-04.jpg"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<h2>Setup</h2><p>A custom LED controller built on three ESP32 boards takes its input from TouchDesigner, which sends it to the panels via DMX and to Unreal via NDI. A MetaHuman character in Unreal Engine 5.1 receives the same light in real time and is projected back into the scene, where it blends in naturally.</p>"
+        },
+        {
+          "type": "button",
+          "label": "Article at Bora Studios",
+          "href": "https://www.borastudios.com/lab/led-stage-live-footage-real-time-3d"
+        }
+      ]
+    },
+    {
       "slug": "nreal-ar-prototype",
       "title": "Nreal – AR Prototype",
       "category": "Labs",

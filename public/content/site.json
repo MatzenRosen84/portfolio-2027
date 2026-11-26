@@ -11,13 +11,17 @@
     { "label": "Contact", "to": "/contact" }
   ],
 
+  "year": 2027,
+  "featuredCases": 5,
+
   "sun": { "position": [47, 19, -24] },
 
   "planets": [
     { "label": "Work", "hint": "Client projects", "to": "/work", "color": "#ffb27a", "radius": 10, "position": [-30, 5, 0], "ring": true },
     { "label": "Labs", "hint": "Prototypes and side projects", "to": "/labs", "color": "#7fe3d0", "radius": 6, "position": [-7, -11, 8] },
     { "label": "About", "hint": "CV, skills, awards", "to": "/about", "color": "#9db8ff", "radius": 7.5, "position": [14, 9, -6] },
-    { "label": "Contact", "hint": "Say hello", "to": "/contact", "color": "#d6a2ff", "radius": 4.5, "position": [33, -7, 4] }
+    { "label": "Contact", "hint": "Say hello", "to": "/contact", "color": "#3f86ff", "radius": 4.5, "position": [33, -7, 4],
+      "earth": true, "land": "#bfe6a0", "pin": { "label": "Cologne", "lat": 50.94, "lon": 6.96 } }
   ],
 
   "social": [
@@ -36,7 +40,7 @@
     "image": "about.jpg",
     "headline": "Matthias Rosenthal",
     "subline": "Director Creative Technologies & Partner at Bora Studios",
-    "intro": "Creative Technologist / Technical Director working at Bora Studios & living in Cologne, specialized in Real-time 3D, AR, VR, Motion Tracking & Hardware-Programming.",
+    "intro": "Creative Technologist / Technical Director working at Bora Studios & living in Cologne, specialized in Real-time 3D, AR, VR, AI, Motion Tracking & Hardware-Programming.",
     "facts": [
       { "label": "Education", "value": "Diplom-Ingenieur Medieninformatik (FH), THM Friedberg, 2005 – 2009" },
       { "label": "Interests", "value": "MTB, Music, Snowboarding, Traveling, Climbing" },
@@ -98,6 +102,10 @@
 
     "skills": [
       {
+        "title": "AI",
+        "items": ["AI Architecture", "Claude", "Claude Code", "AI Agents", "LLM Integration", "Generative AI"]
+      },
+      {
         "title": "Front End / Game Development",
         "items": ["Unity 3D", "Touchdesigner", "Ionic", "HTML5", "Vue.js", "Angular", "Android", "iOS", "C++", "C#", "Java"]
       },
@@ -107,11 +115,11 @@
       },
       {
         "title": "Fields",
-        "items": ["Digital Installations", "AR", "VR", "XR", "Internet of Things", "UX Design", "UX Research", "Information Architecture", "Scrum", "Product Owner"]
+        "items": ["Digital Installations", "AI Architect", "AR", "VR", "XR", "Internet of Things", "UX Design", "UX Research", "Information Architecture", "Scrum", "Product Owner"]
       },
       {
         "title": "Tools",
-        "items": ["Git", "SVN", "Premiere Pro", "Cinema 4D", "Maya", "Photoshop", "Illustrator"]
+        "items": ["Claude", "Git", "SVN", "Premiere Pro", "Cinema 4D", "Maya", "Photoshop", "Illustrator"]
       }
     ],
 
@@ -136,7 +144,8 @@
 
   "contact": {
     "headline": "Contact",
-    "subline": "Get in touch with me"
+    "subline": "Get in touch with me",
+    "address": ["Matthias Rosenthal", "Im Heidkamp 36", "51107 Cologne", "Germany"]
   },
 
   "workedFor": [

@@ -2,3 +2,8 @@ node_modules
 dist
 *.local
 .DS_Store
+
+# leaderboard data: lives on the server / dev machine only
+.scores.dev.json
+public/api/data/*.json
+public/api/data/lock
