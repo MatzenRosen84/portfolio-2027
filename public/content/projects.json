@@ -1,0 +1,1884 @@
+{
+  "projects": [
+    {
+      "slug": "pegasus-plus-2-built-to-move",
+      "title": "House of Innovation: Nike Pegasus Plus 2",
+      "category": "Work",
+      "year": "2026",
+      "client": "Nike",
+      "studio": "Bora Studios",
+      "tech": [],
+      "type": [
+        "Retail",
+        "Event"
+      ],
+      "tile": "tile.jpg",
+      "tileVideo": "teaser.mp4",
+      "header": "tile.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video-01.mp4",
+          "poster": "poster-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Three Features, Three Machines</h2><p>Nike’s new Pegasus Plus 2 is built for every kind of run, and it brings three upgrades in one shoe: responsive cushioning from the Air Zoom unit, lower weight in perfect balance, and lighter, more breathable materials. For the launch at the House of Innovation on the Champs-Élysées, Nike wanted these features to speak for themselves, without relying on copy or screens. Together with satis&amp;fy AG, we developed the technical side of the installation and turned each feature into a physical experience. The result is a set of two kinetic showcases and one static vitrine, each one dedicated to a single idea, so visitors understand the shoe just by watching it.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-01.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-02.jpg"
+            },
+            {
+              "type": "video",
+              "src": "video-02.mp4",
+              "loop": true
+            },
+            {
+              "type": "video",
+              "src": "video-03.mp4",
+              "loop": true
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Cushioning in Motion</h2><p>Cushioning is something runners feel, not something they usually see. To change that, we built a custom mechanism that presses the shoe in a steady stride rhythm, mimicking the impact of a foot hitting the ground. With every cycle, the Air Zoom unit compresses and springs back, showing exactly how the shoe absorbs energy and returns it. The motion was tuned until it felt natural, closer to a runner’s pace than to a machine, so the showcase reads like a training session that never ends.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 4,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-03.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-04.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-05.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-06.jpg"
+            }
+          ],
+          "aspect": "9/16"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Balance and Air</h2><p>Weight and breathability are even harder to show, so we made them physical. A precisely calibrated mechanism holds the shoe in perfect equilibrium, turning “less weight” into a visible moment of balance that invites people to stop and look closer. Alongside it, controlled airflow moves through the upper, letting visitors see how the lighter materials allow air to pass through. Every movement was designed to be subtle and precise, so the technology stays in the background and the shoe stays the hero.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "video",
+              "src": "video-04.mp4",
+              "loop": true
+            },
+            {
+              "type": "video",
+              "src": "video-05.mp4",
+              "loop": true
+            },
+            {
+              "type": "video",
+              "src": "video-06.mp4",
+              "loop": true
+            },
+            {
+              "type": "video",
+              "src": "video-07.mp4",
+              "loop": true
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Built to Run Every Day</h2><p>A flagship store on the Champs-Élysées is one of the most demanding environments for any installation. The mechanics had to run quietly, smoothly and reliably for long hours, day after day, in front of thousands of visitors. We focused on robust engineering, careful motion control and extensive testing to make sure every cycle looks as good as the first. Framed by Random Studio’s design concept around the perfect training week, with calendar elements throughout the space, the showcases are now live at Nike’s flagship in Paris.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 4,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-07.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-08.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-09.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-10.jpg"
+            }
+          ],
+          "aspect": "9/16"
+        },
+        {
+          "type": "button",
+          "label": "Full case at Bora Studios",
+          "href": "https://www.borastudios.com/work/pegasus-plus-2-built-to-move"
+        }
+      ]
+    },
+    {
+      "slug": "air-max-dn8-launch",
+      "title": "House of Innovation: Nike AIR MAX DN8 Launch",
+      "category": "Work",
+      "year": "2025",
+      "client": "Nike",
+      "studio": "Bora Studios",
+      "award": "FWA",
+      "tech": [],
+      "type": [
+        "Exhibitions",
+        "Retail"
+      ],
+      "tile": "tile.jpg",
+      "tileVideo": "teaser.mp4",
+      "header": "tile.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video-01.mp4",
+          "poster": "poster-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Concept Summary: Unique Product Experience</h2><p>We partnered up with satis&amp;fy to design, prototype and produce an <strong>kinetic experience</strong> for the launch of the <strong>Nike AIR MAX DN8</strong> at Nike’s <strong>House of Innovation</strong> in Paris.</p><p>The installation featured <strong>four interactive stations</strong> that delivered a compelling narrative of the AIR MAX DN8’s core innovations—air, movement, and design—through <strong>kinetic storytelling</strong>, combining <strong>responsive sculpture, motion-based interaction, and real-time 3D visualization</strong>.</p><p>Our goal was to create an experiential representation of the AIR MAX DN8’s innovative features—especially its dynamic air bubble system. <br />Each station aimed to surprise, engage and communicate Nike’s future-forward vision in a visually resonant and interactive way.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Station 1: A Breathing Kinetic Installation </h2><p>Two AIR MAX DN8 shoes gently rest on red pillows stacked vertically to form the figure \"8\".</p><p>As visitors approach, the shoes move in and out, simulating a soft breathing motion—a <strong>visual metaphor</strong> for their responsive air bubble technology.</p><p><i>→ Technology: stepper motor, linear actuator, radar sensor presence detection, esp micro controller</i></p>"
+        },
+        {
+          "type": "video",
+          "src": "video-02.mp4",
+          "loop": true
+        },
+        {
+          "type": "text",
+          "html": "<h2>Station 2: Motion-Reactive Fabric Sculpture</h2><p>A <strong>custom electromechanical system</strong> integrates precision electronics and synchronized motors to control a metal 8-plate mechanism.</p><p>As viewers stand in front of it, the plate dynamically presses into the silver, reflective fabric of the sculpture, gently tracing the contours of an 8. A seamless <strong>blend of technology and tactile design,</strong> giving rise to a mesmerizing and captivating visual experience.</p><p><i>→ Technology: radar sensor presence detection, kinetic, esp micro controller</i></p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-02.jpg"
+            },
+            {
+              "type": "video",
+              "src": "video-03.mp4",
+              "loop": true
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Station 3: Moving Mirrors</h2><p>A circle of <strong>independently moving mirrors</strong> creates a stunning <strong>multi-reflection illusion</strong>.</p><p>Each mirror moves in a sinusoidal (wave-like) pattern and responds to the presence of the viewer. The result is a living, breathing surface that turns spectators into part of the artwork.</p><p><i>→ Technology: kinetic real-time interaction system, servo-driven, radar sensor presence detection, esp micro controller</i></p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "video",
+              "src": "video-04.mp4",
+              "loop": true
+            },
+            {
+              "type": "image",
+              "src": "image-03.jpg"
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Station 4: Turn to Discover!</h2><p>Visitors interact with this station by physically picking up and rotating an AIR MAX DN8, which is tracked in real time. As the shoe moves, a central digital display renders a <strong>3D animation that mirrors the exact rotation and orientation</strong> of the product. As different parts of the sneaker face the viewer, contextual micro-animations and informative visual overlays dynamically appear across three synchronized screens, offering an immersive, <strong>motion-driven product exploration experience.</strong></p><p>The station was connected to the room's local lighting system, dynamically changing the lighting based on user interaction and using ambient 'breathing' light effects to attract attention.</p><p><i>→ Technology: object tracking, unity-based real-time render engine, gyro sensor, esp micro controller, DXM light controller</i></p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-04.jpg"
+            },
+            {
+              "type": "video",
+              "src": "video-05.mp4",
+              "loop": true
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "button",
+          "label": "Full case at Bora Studios",
+          "href": "https://www.borastudios.com/work/air-max-dn8-launch"
+        }
+      ]
+    },
+    {
+      "slug": "kids-club-at-jumeirah-beach-hotel-interactive-experience",
+      "title": "Kids Club – Interactive Experiences",
+      "category": "Work",
+      "year": "2026",
+      "client": "Kids Club",
+      "studio": "Bora Studios",
+      "tech": [],
+      "type": [
+        "Exhibitions",
+        "Themed Entertainment"
+      ],
+      "tile": "tile.jpg",
+      "header": "tile.jpg",
+      "blocks": [
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "video",
+              "src": "video-01.mp4",
+              "loop": true
+            },
+            {
+              "type": "image",
+              "src": "image-02.png"
+            },
+            {
+              "type": "image",
+              "src": "image-03.jpg"
+            },
+            {
+              "type": "video",
+              "src": "video-02.mp4",
+              "loop": true
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Redefining Play </h2><p>A collaboration with the experts from the Children’s Museum from OliOli® - the refit of a new Beach Hotel Kids Club. Our mission was clear: to break away from the \"classic daycare\" experience and create a dedicated space built around pure discovery - making every day unique.<br /><br />Together, we crafted hands-on interactive experiences that seamlessly blend recreation with education. This is more than a playroom; it is an ecosystem of collective entertainment designed to spark curiosity.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-04.webp"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "video",
+              "src": "video-03.mp4",
+              "loop": true
+            },
+            {
+              "type": "video",
+              "src": "video-04.mp4",
+              "loop": true
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Hands-on engagement for any play style</h2><p>We designed, produced and delivered seven interactive experiences that seamlessly fit with the Circle’s non-interactive touch points and workshops. This includes a projection mapped<strong> 'Melody Flow'</strong> room with magnetic pillows that reveal hidden marine life under the waterfall. Another highlight is <strong>'Clay Nation'</strong> where Kids are invited to create clay figures, 3D scan them with our custom scanning station, and see them come to life on an interactive projection wall. </p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 4,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-05.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-06.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-07.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-08.jpg"
+            }
+          ],
+          "aspect": "9/16"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Something Fun for Everyone</h2><p>We brought our local partners AVI-SPL for all AV hardware and INSIDES for furniture fabrication on board, to deliver a visitor journey for children aged 4-12 that had something for every play-style. </p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-09.jpg"
+            },
+            {
+              "type": "video",
+              "src": "video-05.mp4",
+              "loop": true
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Experience Design </h2><p>The core challenge was creating a space that avoids the \"static\" nature of traditional play, remaining equally captivating for different age groups and Kids who visit daily. Our installations focus on open-ended, adaptive installations that encourage children to bridge age gaps and collaborate to develop their own unique games.<br /><br />A flagship example is our custom <strong>Gravity Table</strong>. Featuring a custom Displax surface with advanced object recognition, it allows children to draw with their hands and \"magically\" bring creations to life, interacting with virtual balls launched via integrated push buttons. This blend of tactile and digital play ensures that the experience is never the same twice. </p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 4,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-10.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-11.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-12.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-13.jpg"
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "button",
+          "label": "Full case at Bora Studios",
+          "href": "https://www.borastudios.com/work/kids-club-at-jumeirah-beach-hotel-interactive-experience"
+        }
+      ]
+    },
+    {
+      "slug": "interactive-exhibits-for-the-beiersdorf-heritage-room",
+      "title": "Beiersdorf – Interactive Exhibits for the Heritage Room",
+      "category": "Work",
+      "year": "2025",
+      "client": "Beiersdorf",
+      "studio": "Bora Studios",
+      "tech": [],
+      "type": [
+        "Exhibitions"
+      ],
+      "tile": "tile.jpg",
+      "tileVideo": "teaser.mp4",
+      "header": "tile.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video-01.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Embark on a journey through the rich legacy of Beiersdorf</h2><p>The renowned German company behind household such as NIVEA, EUCERIN, HANSAPLAST. Within the newly constructed campus lies the Beiersdorf Heritage Room, a testament to over a century of innovation, tradition, excellence and also, a ton of content! Tasked by our partner ,simple we were entrusted with the UX, design and development of interactive exhibits that seamlessly weave together the brand's storied history, inviting visitors to delve into its narrative like never before. </p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-01.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-02.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-03.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-04.jpg"
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Interactive Exhibits Unveiled</h2><p>The visitor journey in the Heritage Room begins with the PEOPLE exhibit, which consists of a replica of the original pharmacy shelf and an innovative transparent OLED panel combined with RFID tags. After onboarding, visitors can explore more in-depth content such as brand stories and activate Magical Moments on the 65\" MOMENTS interactive token table. A creamy real-time shader developed in Unity suits the interaction on brand. The PLACES exhibit shows the locations of all the brands by simply rotating the sphere. And the interactive PICTURES installation allows visitors to intuitively swipe and explore the brand's complete image and video data, to filter content based on preferences using tokens.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "video",
+              "src": "video-02.mp4",
+              "loop": true
+            },
+            {
+              "type": "image",
+              "src": "image-05.jpg"
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Animating Beiersdorf’s Legacy: Unveiling the Storytelling Tapestry</h2><p>Drawing upon our expertise in animation and storytelling, we crafted a series of immersive narratives that seamlessly intertwine the lives of Beiersdorf’s founders and key figures. From the humble beginnings of visionary entrepreneurs to the global success of a beloved care empire, each animation serves as a window into the past, illuminating the connections and milestones that define Beiersdorf’s enduring legacy.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-06.png"
+            },
+            {
+              "type": "image",
+              "src": "image-07.jpg"
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "button",
+          "label": "Full case at Bora Studios",
+          "href": "https://www.borastudios.com/work/interactive-exhibits-for-the-beiersdorf-heritage-room"
+        }
+      ]
+    },
+    {
+      "slug": "make-every-km-count-roadshow",
+      "title": "Škoda – Let's Explore Roadshow",
+      "category": "Work",
+      "year": "2024",
+      "client": "Škoda",
+      "studio": "Bora Studios",
+      "award": "FWA",
+      "tech": [],
+      "type": [
+        "Exhibitions",
+        "Games",
+        "Immersive",
+        "Event",
+        "Tradeshow"
+      ],
+      "tile": "tile.jpg",
+      "tileVideo": "teaser.mp4",
+      "header": "tile.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video-01.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Visitor journey concept</h2><p>We implemented a personalized guest journey with the use of short and long range RFID trackers that enabled everyone to take part in the theme of 'Make every km count'.<br />Visitors could tap their badges to activate stations, play, explore and collect km's in the process. The check out terminal summarized this data and allowed the visitors to take along a highly customized journey.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Games, Immersive AV Experiences and Interactive Exploration</h2><p>The Odometer, an 8 x 3m back-projected tunnel, transformed the real-time data of collected km into a reactive art installation, which allowed visitors to dive into an audiovisual particle experience. Several interactive exhibits invited guests to learn more about Skoda with playful, collaborative games and experiences including a customized audio exploration.</p><p>We transformed the visuals of Skoda's TV ad campaign into an interactive game world featuring scenic beaches. This custom developed, multi-player car game allowed visitors to engage with up to four players in an adventure throughout \"Skoda island\". After logging in via RFID badge, players used a token on the touchscreen to explore the island and activate hidden stories, all while collecting kilometers.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "video",
+              "src": "video-02.mp4",
+              "loop": true
+            },
+            {
+              "type": "video",
+              "src": "video-03.mp4",
+              "loop": true
+            },
+            {
+              "type": "video",
+              "src": "video-04.mp4",
+              "loop": true
+            },
+            {
+              "type": "video",
+              "src": "video-05.mp4",
+              "loop": true
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Personalized Visitor Journey</h2><p>We implemented a personalized guest journey with the use of short and long range RFID trackers that enabled everyone to take part in the theme of 'Make every km count'.</p><p>Visitors could tap their badges to activate stations, play, explore and collect km's in the process. The check out terminal summarized this data and allowed the visitors to take along a highly customized journey.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 4,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-02.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-03.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-04.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-05.jpg"
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "button",
+          "label": "Full case at Bora Studios",
+          "href": "https://www.borastudios.com/work/make-every-km-count-roadshow"
+        }
+      ]
+    },
+    {
+      "slug": "100-years-exhibition",
+      "title": "Disney – 100 Years Exhibition",
+      "category": "Work",
+      "year": "2023",
+      "client": "Disney",
+      "studio": "Bora Studios",
+      "tech": [],
+      "type": [
+        "Exhibitions",
+        "Games",
+        "Retail",
+        "Immersive"
+      ],
+      "tile": "tile.jpg",
+      "tileVideo": "teaser.mp4",
+      "header": "tile.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video-01.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Bringing stories alive</h2><p>Experience the evolution of beloved stories and characters that have woven their magic into the fabric of global culture. With rare artifacts and original artworks, visitors can uncover the hidden gems that define Disney's extraordinary journey, the traveling exhibition is truly a place for magic and memories.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<h2>A ton of content - interactive and explorable</h2><p>Within over 14 interactive exhibits, visitors can explore and immerse themselves in over 100 years of Disney history. Just imagine the amount of content that wanted to fit into this space! To allow visitors to immerse themselves in their favorite stories, this exhibition not only offers a multi-sensory experience, but also intuitive content exploration at all interactive stations, from Touchtables, to huge 86' displays controllable via rotary knobs to 'Magic Books'. Depending on the complexity of the content, special interactions make the visit an individual experience. </p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-02.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-03.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-04.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-05.jpg"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<h2>Build to travel and last</h2><p>After kicking off in Philadelphia in March 23, this traveling exhibition is right now running in multiple Cities worldwide, from Munich, Chicago, London to Kansas City.<br />With this in mind from the outset, we aimed to build all the elements into a flexible yet simple plug and play installation that would require minimal maintenance plus an easy to use setup for content adjustments and multi-language multi-location rollouts.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "video",
+              "src": "video-02.mp4",
+              "loop": true
+            },
+            {
+              "type": "image",
+              "src": "image-06.jpg"
+            },
+            {
+              "type": "video",
+              "src": "video-03.mp4",
+              "loop": true
+            },
+            {
+              "type": "video",
+              "src": "video-04.mp4",
+              "loop": true
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<h2>Holistic Planning and collaborative execution</h2><p>Working with the great team at Satis&amp;Fy, we planned the interactive execution from the very first planning meeting. This allowed us to take a holistic approach to the visitor journey, but also making it robust for children and allowing deep layers of content into the fandom spirit for adults.<br />Have fun exploring over 100 years of Disney's History!  </p>"
+        },
+        {
+          "type": "button",
+          "label": "Full case at Bora Studios",
+          "href": "https://www.borastudios.com/work/100-years-exhibition"
+        }
+      ]
+    },
+    {
+      "slug": "porsche-tennis-grand-prix-games",
+      "title": "Porsche – Tennis Grand Prix Games",
+      "category": "Work",
+      "year": "2023",
+      "client": "GK X Media for Porsche",
+      "studio": "Bora Studios",
+      "tech": [],
+      "type": [
+        "Exhibitions",
+        "Games",
+        "Immersive"
+      ],
+      "tile": "tile.jpg",
+      "tileVideo": "teaser.mp4",
+      "header": "tile.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video-01.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Porsche Tennis Grand Prix Games: Interactive Fun for All Ages</h2><p>For the 2023 Porsche Tennis Grand Prix, our team created multiple interactive games designed to engage visitors of all ages within the arena.<br />Developed by GK-X Media, these four dynamic experiences utilize intuitive gameplay and boundless joy for families and fans.</p><p>Focused on delivering seamless entertainment, our team prioritized simple mechanics to ensure that every player can dive straight into the action. Whether you're a seasoned gamer or new to the scene, the games are designed to captivate and connect. Multi-player optimized, in custom build casing and interaction tools.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Interactive Entertainment and Visitor Created Content</h2><p>Intuitive gameplay with the multi-player Porsche PONG, captivating sound creation at the Reactive Soundbar, a fun Quiz and the challenge of the AR Selfie Game, there's something for everyone to enjoy. Our custom-designed setups ensured seamless integration within the event, allowing for effortless gameplay and maximum enjoyment.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "video",
+              "src": "video-02.mp4",
+              "loop": true
+            },
+            {
+              "type": "image",
+              "src": "image-02.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-03.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-04.jpg"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "html": "<h2>Background / Tech</h2><p>We implemented custom technical solutions for each of the Apps we developed for efficient asset management and streamlined implementation. Since we mainly work with real-time engines, this allowed us to perform onsite changes and content adoption without the need of long render processes.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-05.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-06.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-07.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-08.jpg"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "label": "Full case at Bora Studios",
+          "href": "https://www.borastudios.com/work/porsche-tennis-grand-prix-games"
+        }
+      ]
+    },
+    {
+      "slug": "dreamers-table",
+      "title": "Porsche – Dreamers Table",
+      "category": "Work",
+      "year": "2023",
+      "client": "Porsche",
+      "studio": "Bora Studios",
+      "tech": [],
+      "type": [
+        "Exhibitions",
+        "Retail",
+        "AI"
+      ],
+      "tile": "tile.jpg",
+      "tileVideo": "teaser.mp4",
+      "header": "tile.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video-01.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Dreamers Table</h2><p>Enriching the boutique bar with a digital projected interface via seamlessly blending the tangible and digital worlds at the heart of the Porsche Concept Store in Stuttgart.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "video",
+              "src": "video-02.mp4",
+              "loop": true
+            },
+            {
+              "type": "image",
+              "src": "image-01.jpg"
+            },
+            {
+              "type": "video",
+              "src": "video-03.mp4",
+              "loop": true
+            },
+            {
+              "type": "image",
+              "src": "image-02.jpg"
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Over 50.000 AI pre-generated images</h2><p>Commissioned by Liganova for the grand opening of the Porsche Brand Store in Stuttgart, our mission was to introduce an interactive experience that enriches the physical bar with a digital layer. The Dreamers AI Table invites customers to engage and delve deeper into the brand theme: ‘Driven by Dreams.’</p><p>To seamlessly blend the tangible and digital worlds at the heart of the Store, we generated over 500.000 AI images and created a custom CMS for approving and moderating AI images - as per policy - only approved images were allowed to be shown to customers. As every combination had more than 20 generated images, it is unnoticeable for the customers that the images are AI-pregenerated. A custom QR code allows users to download their generation.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 4,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-03.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-04.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-05.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-06.jpg"
+            }
+          ],
+          "aspect": "16/9"
+        },
+        {
+          "type": "button",
+          "label": "Full case at Bora Studios",
+          "href": "https://www.borastudios.com/work/dreamers-table"
+        }
+      ]
+    },
+    {
+      "slug": "samsung-galaxy-flip-phone-launch",
+      "title": "Samsung Galaxy Flip Launch",
+      "category": "Work",
+      "year": "2024",
+      "client": "Samsung",
+      "studio": "Bora Studios",
+      "tech": [],
+      "type": [
+        "Exhibitions",
+        "Games",
+        "Retail"
+      ],
+      "tile": "tile.jpg",
+      "tileVideo": "teaser.mp4",
+      "header": "tile.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video-01.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Galactic Pinball: Flip into the Future with the Galaxy Z Flip 5</h2><p>For the launch of the Galaxy Z Flip 5, Leo Burnett asked us to develop a classic but fun retro-future style Pinball game for Web. Players can take part in a scoreboard and win!</p><p>We embedded a localized high-score board plus a global ranking, which is only accessible at Arcade machines at the Retailers.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<h2>Play the game and win</h2><p>What better way to engage customers than with a fun game! Pinball is easy to understand; an intuitive logic that allowed us to embed the product features into several mini-games that are activated while playing. Different modes change the environment and image - or even turn it upside down! Just like the campaign claim: Join the flipside. All of this including custom sound design. Unity Game Design plus Backend Score Set up.</p><p>With a lot of attention to detail, these features ensure that even pro gamers would be captivated. Plus, the incentive to play was not only to have fun, but to place in the global leaderboard and win a Samsung product.</p>"
+        },
+        {
+          "type": "gallery",
+          "columns": 2,
+          "items": [
+            {
+              "type": "image",
+              "src": "image-02.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-03.png"
+            },
+            {
+              "type": "image",
+              "src": "image-04.jpg"
+            },
+            {
+              "type": "image",
+              "src": "image-05.png"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "label": "Full case at Bora Studios",
+          "href": "https://www.borastudios.com/work/samsung-galaxy-flip-phone-launch"
+        }
+      ]
+    },
+    {
+      "slug": "nreal-ar-prototype",
+      "title": "Nreal – AR Prototype",
+      "category": "Labs",
+      "year": "2021",
+      "tech": [
+        "Unity",
+        "AR",
+        "Nreal"
+      ],
+      "type": [
+        "Augmented Reality",
+        "Prototype",
+        "Lab"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>To test out the updated hand tracking feature of the nreal AR glasses, I built a small AR Game @studioborabora.</p>\n<p>By analizing hand &amp; pinch gestures users are able to move bridges around in our virtual environment and to help the wandering Robees to get back to their safe places.<br />\nThe field of view or the nreal glass has room for improvement as well as the accuracy of the Hand Tracking, but I am looking forward to some new releases and features sets.</p>\n<p>Stay tuned!</p>"
+        },
+        {
+          "type": "button",
+          "label": "SEE MORE AT STUDIO BORABORA",
+          "href": "https://studioborabora.com/"
+        }
+      ]
+    },
+    {
+      "slug": "breathing-softspace-vienna-designweek",
+      "title": "Breathing Softspace – Vienna Designweek",
+      "category": "Work",
+      "year": "2021",
+      "tech": [
+        "Unity",
+        "Electron",
+        "NodeJS",
+        "Kinect",
+        "DMX"
+      ],
+      "type": [
+        "Installation",
+        "Art",
+        "Physical / Electronics",
+        "AV"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>Breathing Softspace adapts to the visitors’ behavior through shapes, lights, and sounds. The interactive installation by the multi-disciplinary Swiss-German collective creates a space to discover dimensionality, movement, and the play of material of woven textiles. Loose threads add dimension to the textile while motion enhances the optical volume and gives the textile the ability to grow and shrink and, due to that, change the space around them. Shy or bold? Near or far? The behavior depends on the visitor.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>The tech setup of Breathing-Softspace consisted of 4 main components: DMX-Winches and -Hardware, a Unity-3D Application, and an Azure-Kinect tracking camera. Nine electronic winches fixed to the ceiling controlled the textile dynamically via a DMX interface. Moreover, led lights and a fan were connected to the DMX network. A self-coded Unity-3D application simulates the room, the textile, and the connected hardware, such as light colors and sound, on the PC in real-time. With the help of the current Azure-Kinect tracking camera, we eventually tracked the movements of users in the room. That way, we created an interplay between visitors and textiles.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-02.gif"
+        },
+        {
+          "type": "image",
+          "src": "image-03.gif"
+        },
+        {
+          "type": "text",
+          "html": "<p>Broad material experimentation and technical support were made possible in a weaving mill in Switzerland. The jacquard weaving machine was technically pushed to its limits to produce a loose and three-dimensional textile. Materiality and movement were augmented through loose threads. With their reflective material, they invite to a tangible and playful interaction with the material driven by curiosity. Pencil drawings show the first concepts of how those threads condense and lose in motion.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-04.gif"
+        },
+        {
+          "type": "text",
+          "html": "<p>The earliest drafts included a wooden construction to contain the winches and the textile suspension. In the further process, they were replaced by a ceiling mounting and a hanging fabric which was giving the illusion of a second ceiling.</p>\n<p>To be able to test the interaction and hardware concept we used a prototypical setup. First tests were made in Touchdesigner before changing to Unity-3D. The user interaction is subdivided by six states imitating lifelike behavior.<br />\nThose states were mirroring a storyline of being defensive and suspicious in the beginning, but getting trusty and even befriending the visitors if they seem trustworthy.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-05.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Interaction Concept &amp; Design: <a href=\"http://lisamarleen.de/\" target=\"_blank\">Lisa Marleen Mantel</a></strong></p>\n<p><strong>Technical Concept &amp; Development: <a href=\"http://matthiasrosenthal.de/\" target=\"_blank\">Matthias Rosenthal</a></strong></p>\n<p><strong>Textile Concept &amp; Design: <a href=\"http://marieschumann.de/\" target=\"_blank\">Marie Schumann</a></strong></p>\n<p><strong>Hardware sponsored by: <a href=\"http://www.demodern.de\">Demodern</a></strong></p>"
+        },
+        {
+          "type": "button",
+          "label": "AT VIENNA DESIGN WEEK",
+          "href": "https://www.viennadesignweek.at/archiv/2020/breathing-softspace-an-interactive-textile-installation/"
+        },
+        {
+          "type": "button",
+          "label": "MARIESCHUHMANN",
+          "href": "http://marieschumann.de/project/breathing-softspace"
+        },
+        {
+          "type": "button",
+          "label": "LISAMARLEENMANTEL",
+          "href": "https://www.behance.net/lisa-marleen/appreciated"
+        },
+        {
+          "type": "button",
+          "label": "AT BEHANCE",
+          "href": "https://www.behance.net/gallery/106630681/Breathing-Softspace"
+        }
+      ]
+    },
+    {
+      "slug": "royal-caribbean-interactive-stories",
+      "title": "Royal Caribbean – Interactive Stories",
+      "category": "Work",
+      "year": "2020",
+      "studio": "Demodern",
+      "tech": [
+        "Unity",
+        "Electron",
+        "NodeJS",
+        "IOS/Ionic"
+      ],
+      "type": [
+        "Installation",
+        "Instore",
+        "Gaming",
+        "Story"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>For a target audience of 3-5 year olds, we created a unique experience introducing innovative and interactive ways for kids to play and learn.</p>\n<p>Up to 20 custom made controllers were tracked, to react to the kids movements in our interactive story made in Unity-3D in realtime.</p>\n<p>Another additional Presenter-IPad-App was developed, to control the story, react to the kids movements and track their reactions and behaviours.</p>\n<p>The controllers were 3D printed and attached to an HTC-Vive tracker, to track movements and guestures within an 5×6 meter area infront of the LED wall.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.png"
+        },
+        {
+          "type": "text",
+          "html": "<p>The I-Pad app was connected over an Electron based Socket server application. Remote updates of the app, additional Video content or tech-stats about the battery level of the controllers could be managed in the admin panel as well.</p>"
+        },
+        {
+          "type": "button",
+          "label": "SHOW MORE",
+          "href": "https://demodern.com/projects/royal-caribbean-interactive-stories"
+        }
+      ]
+    },
+    {
+      "slug": "telekom-physical-avatar-configurator",
+      "title": "Telekom – Physical Avatar Configurator",
+      "category": "Work",
+      "year": "2019",
+      "studio": "Demodern",
+      "tech": [
+        "Arduino",
+        "IOT",
+        "Electronics",
+        "LED"
+      ],
+      "type": [
+        "Tradeshow",
+        "Installation"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>As part of Deutsche Telekom’s trade show exhibition at IFA Berlin, creative lead agency Meiré und Meiré tasked us to develop three more digital attractions for 2019. Through collaborative agile project development we created a 3D avatar configurator, a futuristic chatbot, and an AR portal to encourage brand participation and inform over 25,000 attendees about ‘the future of telecommunication’.</p>\n<p>I was working mainly on the 3D avatar configurator or so called Ideenschmiede.</p>\n<p>The goal was to develop a board where users can physically interact with our Unity application to create their own customized Telekom service staff member.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.png"
+        },
+        {
+          "type": "text",
+          "html": "<p>The eye-catching physical control panel incorporated arcade LED buttons and industrial buzzers to underline the gamification nature of the application. The retro yet technically advanced setup enabled a wide target audience range to intuitively configure their avatar independently on two 55” screens, then take a ‘snapshot’ of their final result to generate a physical Polaroid with a QR Code for an online raffle thereafter.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-02.png"
+        },
+        {
+          "type": "button",
+          "label": "SHOW MORE",
+          "href": "https://demodern.com/projects/telekom-ifa-interactive-brand-touchpoints"
+        }
+      ]
+    },
+    {
+      "slug": "royal-caribbean-saus-mystical-quest",
+      "title": "Royal Caribbean – Saus Mystical Quest",
+      "category": "Work",
+      "year": "2019/2020",
+      "studio": "Demodern",
+      "tech": [
+        "Unity",
+        "Arduino / Protopixel",
+        "Prototyping",
+        "Electronics",
+        "IOT / LED",
+        "Setup & Technical Consultant"
+      ],
+      "type": [
+        "Installation",
+        "Instore",
+        "IOT",
+        "Gaming"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>For the world’s largest cruise line company “Royal Caribbean International” we created Sasu’s Mystical Quest – a one-of-a-kind underwater adventure gaming room with custom-designed controllers and a themed interior onboard one of their newest and most innovative cruise ships, “Spectrum of the Seas”. As the little shaman Sasu, players are able to explore the depths of the ocean and unravel its secrets with the help of mystical friendly animals.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>Our intention for the game was to keep our gamers physically active by using their bodies to control the character. To accomplish this, we had to consider many challenges, including uncontrollable sunlight conditions, a wide range of user’s age and weights, building a plug-and-play system, being resistant to the vibrations of the ship and needing to be up and running 24/7. With all of these factors in play, we moved away from a Kinect or other optical sensors, and embarked on developing our own tracking system based on the user’s balance.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-02.png"
+        },
+        {
+          "type": "text",
+          "html": "<p>Ultimately, four of our Balance Boards were integrated seamlessly into the floor, aligned in front of its accompanying 85” gaming screen. Each board contains various weight sensors to measure the balance and capped off by an LED layer covered with a 1.5 cm blurry plexiglass. This allowed us to both provide more feedback and immersion to our players while also protecting the overall system against the ingress of moisture or dust. To monitor the sensor values and send them to our Unity application, we developed our own Demodern-branded circuit boards and a modular system ensuring to plug and unplug sensors or swap out components easily.</p>"
+        },
+        {
+          "type": "button",
+          "label": "SHOW MORE",
+          "href": "https://demodern.com/projects/sasus-mystical-quest"
+        }
+      ]
+    },
+    {
+      "slug": "sxsw-capital-one-kinetic-installation",
+      "title": "SXSW – Capital One Kinetic Installation",
+      "category": "Work",
+      "year": "2019",
+      "studio": "Demodern",
+      "tech": [
+        "Unity",
+        "ART-Net, DMX",
+        "IOT",
+        "Ionic/IOS",
+        "NodeJS / Socket.io"
+      ],
+      "type": [
+        "Trade Show",
+        "Installation",
+        "IOT"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>In order to promote Capital One’s brand new application “Auto Navigator”, we prepared an interactive experience for the US financial services firm which has been displayed at the SXSW 2019 in Austin that allows visitors to configure their ‘surreal dream car’ on fixed iPads. The result was presented on a big LED screen and enhanced by interactive physical LED winches animated and colorized in realtime.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>The experience was triggered by a trivia game on the tablets, where each participant had the opportunity to choose the ideal features of their dream car and watch their surprising result appear on the big screen through a high effect animation driven by the LED choreography.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-02.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>Ipads were sending their user-configurations to a local hosted socket-server. Based on this data, the 3D cars were configured in realtime into a Unity scene which was displayed on a 6x3m LED wall.<br />\nThe real LED spheres were animated in realtime infront of the big screen, to enhance the car-animations and to attract people during the idle mode.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-03.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>The game introduced different car features such as body, engine, tires and trim, divided into four steps for an engaging creation of an ideal vehicle. The trivia, while involving the audience in a playful activity, was also a medium to communicate the opportunity for Capital One clients to find a tailored solution for their needs in terms or car research, with a preview of the functions that Capital One’s application has to offer by looking at real car suggestions matching their dream car.</p>"
+        },
+        {
+          "type": "button",
+          "label": "SHOW MORE",
+          "href": "https://demodern.de/projekte/capitol-one-kinetic-installation"
+        }
+      ]
+    },
+    {
+      "slug": "gatorade-interactive-brand-experience-2018",
+      "title": "Gatorade – Interactive Brand Experience 2018",
+      "category": "Work",
+      "year": "2018/2019",
+      "studio": "Demodern",
+      "tech": [
+        "Unity",
+        "App Development / IONIC",
+        "Arduino / RFID",
+        "Craft CMS / APIs",
+        "IOT / LED",
+        "Technical Project Management"
+      ],
+      "type": [
+        "Installation",
+        "Trade Show",
+        "IOT"
+      ],
+      "tile": "tile.png",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>For the third year in a row we partnered up with <a href=\"https://www.mirrorshow.com/\">Mirrorshow</a> to setup a new booth-concept for Gatorade in 2018. This year’s focus was all about adding enhancements to the customer experience, through a few large scale interactive additions, to smaller UI and UX updates. We refactored the existing hard and software of the last two years and developed some new immersive interactive modules on top of that.</p>\n<p>The main and biggest part of more than 36 interactive touch-points was the LED Cube in the center of the booth:</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>Composed of a 3×3 Meter LED Wall, with a pixel pitch of 2.6mm and additional frontal touch screens, the installation introduced the hydration information regarding highlighted Gatorade beverages. After logging in to a station, users were able to explore the product range or engage in the game, where they had to assign the right beverage to athletes in different scenarios and fatigue level, followed by trivia questions about the products’ main benefits. Players were also able to engage in battle mode with other logged-in participants.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-02.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>Our “Hypeboxes” enabled the users to explore the properties regarding nutrition and protein intake of the highlighted products. Contained in a 32’’ Transparent LED box, we developed interactive animation which gave us the opportunity to reveal the products after the users logged in, as well as a better distribution of the explorable content. Within the touchscreen interaction, users were activating animations and received the access to key information.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-03.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>We refactored the existing POD tables and pushed different self made games on it to enhance the playfullness and engage users to compete again each other.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-04.jpg"
+        },
+        {
+          "type": "button",
+          "label": "SHOW MORE",
+          "href": "https://demodern.com/projects/gatorade"
+        }
+      ]
+    },
+    {
+      "slug": "interactive-led-spheres-in-unity",
+      "title": "Interactive LED Spheres in Unity",
+      "category": "Labs",
+      "year": "2019",
+      "tech": [
+        "Unity 3D",
+        "Artnet / DMX",
+        "LED",
+        "Socket.io"
+      ],
+      "type": [
+        "Installation",
+        "Tradeshow"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>For a client project I setup a rough prototype to animate real LED-spheres, based on a Unity-3D scene in realtime.</p>\n<p>I wrote a custom ART-Net library to connect the <a href=\"https://www.kinetic-lights.com/products/winches/winch-led/\">electronical winches</a> with our scene, so we were able to mirror simulated and real spheres, adjust material colors and positions.</p>\n<p>In our test, we only used 42 winches to try out different animation patterns, check the maximum speed and range of the winches.</p>\n<p>But the framework is scalable to a unlimited amount of winches, for setting up more complex installations with a bigger amount of spheres.</p>\n<p>The prototype was part of a bigger client project to enhance 3D animations on a 6×2,5 meter LED wall, controlled by additional connected mobile devices in realtime.</p>\n<p>But more about that in another upcoming post, as soon as we can share more details….</p>"
+        }
+      ]
+    },
+    {
+      "slug": "iot-app-monitoring-tool",
+      "title": "IOT & App Monitoring Tool",
+      "category": "Work",
+      "year": "2018",
+      "tech": [
+        "IOS/Ionic",
+        "MQTT",
+        "IOT"
+      ],
+      "type": [
+        "Installation",
+        "Trade Show",
+        "IOT",
+        "Monitoring"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>For the Gatorade shows, we needed a nice way of monitoring the Raspberry PIs in our Network and to deploy, shutdown or restart the Unity applications.</p>\n<p>So I build an IOS app, based on the <a href=\"https://ionicframework.com/\">Ionic Framework</a>, which was connected to our <a href=\"http://mqtt.org/\">MQTT</a> server.</p>\n<p>For every network connect of an application, we sent over detailed information about the IP of an app or device, his connected IOT modules, like RFID readers or LED stripes and their status, so basically if they are connected and are running like expected.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.png"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Apps Overview – Displaying all Unity/IOS apps</strong></p>\n<p>We were able to check the version numbers of our apps and deploy them remotely from our app. As we had more than 40 applications running on our tradeshow, this was a pretty comfortable way of monitoring and updating these.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-02.png"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>App Details – Displaying if the app is running and if an RFID module is connected</strong></p>\n<p>The RFID section displayed all connected PIs in our network with their network status and we were able to simulate User logins within our app without testing them all physically onsite.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-03.png"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>RFID Reader Details – Displaying the RFID/Mqtt channel and if an LED controller is connected</strong></p>\n<p>We also cached and logged out all Mqtt logs, in case, devices had issues while connecting or RFID tags were not registered</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-04.png"
+        },
+        {
+          "type": "text",
+          "html": "<p>Within the settings tab, the admin could change the IP-Address of our Mqtt server, add or rename download folders for the update of our Unity apps and also shutdown or update all apps, which was a nice feature, especially in the evenings, when the trade show closes down.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-05.png"
+        }
+      ]
+    },
+    {
+      "slug": "led-balance-board-prototype",
+      "title": "LED Balance Board Prototype",
+      "category": "Labs",
+      "year": "2019",
+      "tech": [
+        "Unity 3D",
+        "IOT",
+        "Electronics",
+        "LED/Adafruit Panels"
+      ],
+      "type": [
+        "Installation"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>For an upcoming client project, we thought about ways, to control a Unity game with your whole body, without using optical systems like Kinect, TOF-Sesors or other similar systems, which might be unstable in different light conditions.</p>\n<p>So we came up with the idea of building our own balance board, inspired by the WII controllers back in the days.</p>\n<p>To engage users to step on the board and to give them a more visual feedback, we developed a two layered Balanceboard.</p>\n<p>So basically 4 weight sensors in the bottom area, to measure the balance and another LED-layer on top, covered with a 1.5cm blurry plexiglass, to protect the whole system against the ingress of moisture or dust.</p>\n<p>Build Setup:</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.png"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Layer 1 – Bosche weight sensors:</strong></p>"
+        },
+        {
+          "type": "image",
+          "src": "image-02.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Layer 2 – Adafruit LED Panels (8 x 32/16):</strong></p>"
+        },
+        {
+          "type": "image",
+          "src": "image-03.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p><strong>Top Layer – 1.5cm Plexi and connected LED stripes:</strong></p>"
+        },
+        {
+          "type": "image",
+          "src": "image-04.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>To read out the sensor values and sent them to Unity, I developed our own Demodern branded circuit boards. The board was based on 4 HX-711 <a href=\"https://learn.sparkfun.com/tutorials/load-cell-amplifier-hx711-breakout-hookup-guide/all\">Weight-Controller-Chips</a> and the modular system ensured to plug an unplug Sensors or swap out components easily.</p>\n<p>The Unity plugin is able to detect the weight positions, jumps &amp; shaking gestures, which were implemented in our underwater game.</p>\n<p><strong>Demodern weight controller boards:</strong></p>"
+        },
+        {
+          "type": "image",
+          "src": "image-05.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>Connected LED stripes between the board and the Displays enhanced the experience in adding additional animations for different events like jumping, crashing or special game modes.</p>\n<p><strong>The final testsetup:</strong></p>"
+        },
+        {
+          "type": "image",
+          "src": "image-06.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>As soon as we setup the final application onsite, I will push some more detailed information about the whole setup….TBC</p>"
+        }
+      ]
+    },
+    {
+      "slug": "telekom-digital-pinball",
+      "title": "Telekom – Digital Pinball",
+      "category": "Work",
+      "year": "2018",
+      "studio": "Demodern",
+      "tech": [
+        "Unity 3D",
+        "IOT / Arduino / TOF sensors",
+        "RFID",
+        "Connected LEDs / Protopixel"
+      ],
+      "type": [
+        "Installation",
+        "Trade Show"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>For Deutsche Telekom, we developed two interactive games to highlight two of their products during the international consumer electronics fair (<a href=\"https://www.ifa-berlin.com/de/\">IFA 2018</a>), which took place in Berlin.</p>\n<p>I took care about one of them, the Digital Pinball:</p>\n<p>Telekom MagentaEins included numerous advantages for the user who aimed to activate the new contract type. To avoid heavy information and to include a more playful introduction to the promotion details, we designed a discovery journey in a two-level Pinball game, where the numerous benefits have been modeled in abstract bouncers and targets distributed along the playfield. In this way, the attendees have been guided to the promotion details through the excitement of the gamification.</p>\n<p>The app was split into two areas. One 4K display for the ordinary pinball area and 6 additional 4K screens to play in the upper area. These were all connected in realtime to ensure a seamless user experience in all parts of the pinball with 60fps.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>Although it was a digital pinball, we were eager to spice it up a little by adding an actual plunger and include physical buttons – which improved the entire gaming experience and made it as close to a real physical pinball machine as possible. Integrated speakers added some real pinball sound effects and users where able to login to their game with Telekom branded RFID wristbands.</p>\n<p>I have used a time-of-flight sensor to measure the plunger position and physical gaming buttons connected via and arduino to our Unity application.</p>"
+        },
+        {
+          "type": "button",
+          "label": "SHOW ME MORE",
+          "href": "https://demodern.com/projects/telekom-ifa-gamingstations"
+        }
+      ]
+    },
+    {
+      "slug": "vr-leap-motion",
+      "title": "VR  + Leap Motion",
+      "category": "Labs",
+      "year": "2018",
+      "tech": [
+        "Unity 3D",
+        "Leap Motion"
+      ],
+      "type": [
+        "Installation / VR / Lab"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>I played a bit around with the hand tracking sensors from <a href=\"https://www.leapmotion.com/\">Leap Motion</a> in combination with the <a href=\"https://www.oculus.com/\">Oculus VR</a> headset.</p>\n<p>To test the sensibility of the finger tracking I set up a basic <a href=\"https://unity3d.com/de\">Unity-3D</a> scene and added some basic 3D models, the user were able to drag/drop and throw around.</p>\n<p>Furthermore I added buttons and physical interactions to find out, how far we can go and what we can maybe use for new client projects…TBC</p>"
+        }
+      ]
+    },
+    {
+      "slug": "gatorade_2017",
+      "title": "Gatorade – Interactive Brand Experience 2017",
+      "category": "Work",
+      "year": "2017",
+      "studio": "Demodern",
+      "tech": [
+        "Unity",
+        "App Development / IONIC",
+        "Arduino / RFID",
+        "Craft CMS / APIs",
+        "IOT / LED",
+        "Technical Project Management"
+      ],
+      "type": [
+        "Installation",
+        "Trade show"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>For the second year in a row we partnered up with <a href=\"https://www.mirrorshow.com/\">Mirrorshow</a> and <a href=\"http://kaicontent.com/\">KaiCon</a> to create yet another round of a personalized, in-depth experience for GATORADE. The journey did not just start at the event, but with unique content at every touchpoint, and a modular design that allowed us to individualize the booth and installations for each fair, resulting in a one of a kind experience for all three US events.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>Before every event, users got G-Bands – RFID enabled wristbands – which bound our event to specific users. Registration happened on their mobile or at check-in stations around the venue. Via simple login information, the users were assigned to meaningful categories that guided them throughout various content across the event and show them relevant information.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-02.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>Different stations had different content depending on context, each displayed in an interface fitting to the hardware used. Two 86” Multitouch, multi-user, stations allowed up to four people to interact with the content at the same time in a social manner. Another six Multitouch pods, each containing three 32” Multitouch displays, allowed up to 18 people to engage in the content.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-03.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>Additionally, mobile content iPads and the “Fuelbar” allowed further exploration of the products. We optimized our marker detection framework from last year and integrated it into our Unity dev stack. We were able to track more than 9 products in realtime on Pcap displays, which were attached to 3D printed protopaste markers.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-04.jpg"
+        },
+        {
+          "type": "button",
+          "label": "SHOW MORE",
+          "href": "http://demodern.com/projects/gatorade-digital-brand-experience"
+        }
+      ]
+    },
+    {
+      "slug": "3d-printed-touchmarker",
+      "title": "3D Printed Touchmarker",
+      "category": "Labs",
+      "year": "2018",
+      "tech": [
+        "Unity3D",
+        "3D Printing",
+        "Prusa i3"
+      ],
+      "type": [
+        "Installation"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>For a Gatorade project we needed to track products in realtime on a Capacitive Touch table.</p>\n<p>Users should be able to place down a range fo 10 different products on a screen and compare their ingredients.</p>\n<p>So I started to prototype and think about ways to simulate human touches. As we needed conductive materials for that I researched a bit and found a <a href=\"https://www.proto-pasta.com/products/conductive-pla\">Proto-Pasta</a> material with exact these characteristics.</p>\n<p>I printed out baseplates, with 3-4 feet, each with an individual pattern.</p>\n<p>3D Print of one of the baseplates:</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>Attached to a product, I was able to differentiate the patterns and load the individual product information into our application, hosted in a Craft CMS.</p>\n<p>Baseplate with 4 touch points:</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-02.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>Users could move the products around and information tiles were animated and placed near the physical objects.</p>\n<p>The object detection was developed as a Unity3D Prefabb, based on a mathematical probability calculation to track products, even if touchpoints were lost during movements for a certain amount of frames/second. An admin panel could be used to add new patterns to our database by placing them on the screen and save them individually to our Product-DB.</p>\n<p>G2 product on the screen.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-03.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>We focused on the approach of tracking object on the screen with the help of simulated touch events, rather than using tracking cameras or wide range RFID technology. The goal was to simplify the installation and to avoid ceiling-mounts, which are most of the time hard to calibrate and to keep them in a fixed and stable position on popup-stores and tradeshows.</p>\n<p>The touchtables were part of our installations for Gatorade in 2017. Read more about the whole setup in another blogpost.</p>\n<p><strong><a href=\"/projects/gatorade_2017/\">SHOW MORE</a></strong></p>"
+        }
+      ]
+    },
+    {
+      "slug": "dreagervr",
+      "title": "Dreager – Offshore Rig VR",
+      "category": "Work",
+      "year": "2017",
+      "studio": "Demodern",
+      "tech": [
+        "App Development / IONIC",
+        "NodeJS / Realtime Backend",
+        "Unity UI / Animations",
+        "Unity 3D Development"
+      ],
+      "type": [
+        "VR Installation",
+        "Trade show"
+      ],
+      "tile": "tile.png",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "video",
+          "src": "video.mp4"
+        },
+        {
+          "type": "text",
+          "html": "<p>Dräger is an international leader in the fields of high profile safety technology.<br />\nTogether with the <a href=\"https://www.draeger.com\">Dräger</a> organization, we teamed up to shape an engaging virtual reality experience around a selection of their safety products.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>The experience let you dive into a character visiting the oil-rig, pushed in a race against time to escape from a gas leak: using Dräger safety tools, a way to detect and avoid hazards, equip oneself with safety tools, and reach the safe area before time runs out.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-02.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>The experience was designed to be controlled by a supervisor, helping the players with the VR gear and guiding them in case they were failing to follow the prompts within the experience.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-03.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>The supervisor was supported by a realtime tabled based application. It allowed the supervisor to see the realtime location of the player, what goals the attendee achieved and also enabled the supervisor to set the player position to certain waypoints within the story if the participant was getting stuck.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-04.png"
+        },
+        {
+          "type": "button",
+          "label": "SHOW MORE",
+          "href": "http://demodern.de/projekte/offshore-rig-virtual-reality-experience"
+        }
+      ]
+    },
+    {
+      "slug": "wacom",
+      "title": "Wacom – Video Wall",
+      "category": "Work",
+      "year": "2016",
+      "tech": [
+        "WebGL",
+        "HTML/JS",
+        "NodeJS / Realtime Backend",
+        "App Development / IONIC",
+        "IOT/Arduino"
+      ],
+      "type": [
+        "Installation",
+        "Trade show"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>For Wacom we designed and interactive media wall for the CES 2016 in Las Vegas, USA. Four big screens, arranged in diff angels and positions displayed a interactive 3D WebGL animation, to engage people to come closer and explore the new Wacom product range and software solutions.</p>\n<p>Arduino controlled distance sensors were connected to the apps in real time, to react on movements or to activate video content on one of the four screens.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>Three Mobile Apps, running on the newest Wacom tablets, let the user experience the new released software solutions or APIs. So they were able to try out a handwriting recognition app, which could solve mathematic operations or play a tic tac game against each other in realtime, using the collaboration API of Wacom.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-02.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>Another Ipad application helped us to set up the screens and manage the angle, positions and animation states of our WebGL 3D animations on the screens.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-03.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>The application was set build in a modular system, to be duplicated in other locations as well, even with different hardware set ups and is actually still running in the Wacom headquater in Portland, USA.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-04.jpg"
+        }
+      ]
+    },
+    {
+      "slug": "ibmaustralia",
+      "title": "IBM Australian Open – Return Serve",
+      "category": "Work",
+      "year": "2014",
+      "tech": [
+        "NodeJS / Realtime Backend",
+        "HTML5 / JS - AngularJS",
+        "WebGL / 3D"
+      ],
+      "type": [
+        "Installation",
+        "Trade show",
+        "Event"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>Together with my colleages at <a href=\"https://www.ogilvy.com.au/\">Ogilvy – DT Digital</a> in Sydney we worked on an IBM campaign for the Australian Open in 2014.</p>\n<p>To show the power of the live serve data captured and analyzed by IBM in real time during the Australian Open, we developed a virtual reality application, to give users the chance to view and analyze this data by their own.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>A Unity 3D game let the user serve a live ball with a virtual raquet, which was controlled by a connected Razor Drift controller.</p>\n<p>Another webapplication made it possible, to compete in this challenge even from a Desktop computer. A nodeJS realtime backend made it possible to connect a mobile device and control the virtual user by reading out the giro and sensor data.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-02.jpg"
+        }
+      ]
+    },
+    {
+      "slug": "google-glass-hackathon",
+      "title": "Google Glass Hackathon – Trace",
+      "category": "Labs",
+      "year": "2014",
+      "studio": "Ogilvy / DT Digital",
+      "award": "Winner – Sydney 2014",
+      "tech": [
+        "Google Glass",
+        "Voice Recognition",
+        "Web Service"
+      ],
+      "type": [
+        "Hackathon",
+        "Prototype"
+      ],
+      "tile": null,
+      "header": null,
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>We built a Google Glass app (Trace) which captures images, recordings and text (via voice recognition), then sends them to a central database via web service, where all the information is presented instantly on a public website. All in 24 hours.</p>\n<p>It's designed to help Red Cross volunteers capture information right in the field during any outbreaks or crisis.</p>\n<p>Our app won the competition. It's supported by DT.</p>"
+        }
+      ]
+    },
+    {
+      "slug": "cocktailrobot",
+      "title": "Drinkbot 2.0 – Cocktail Roboter",
+      "category": "Labs",
+      "year": "2015",
+      "tech": [
+        "Arduino / C#",
+        "Appdevelopment / IONIC",
+        "IOT"
+      ],
+      "type": [
+        "Installation",
+        "Sideproject"
+      ],
+      "tile": "tile.jpg",
+      "header": "header.jpg",
+      "blocks": [
+        {
+          "type": "text",
+          "html": "<p>As a private sideproject I developed an Arduino based, IOS App controlled Cocktail robot. Connected via WIFI, the user was able to configure and mix different cocktails on a connected Ipad or mobile device .</p>"
+        },
+        {
+          "type": "youtube",
+          "id": "m6yJ0TKfDEw"
+        },
+        {
+          "type": "text",
+          "html": "<p>The app was developed in IONIC and was connected to a self written Webserver, hosted on the Arduino.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-01.jpg"
+        },
+        {
+          "type": "text",
+          "html": "<p>A self made motor control circuit board connected the digital controller to 10 electronical pumps, serving the right ingredients, based on the selected or configured cocktail receipt.</p>"
+        },
+        {
+          "type": "image",
+          "src": "image-02.jpg"
+        },
+        {
+          "type": "button",
+          "label": "SHOW ME MORE",
+          "href": "http://www.matthiasrosenthal.de/blog/?p=468"
+        }
+      ]
+    }
+  ]
+}

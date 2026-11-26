@@ -1,0 +1,151 @@
+{
+  "name": "Matthias Rosenthal",
+  "role": "Creative Technologist",
+  "email": "info@matthiasrosenthal.de",
+  "logo": "logo-white.png",
+
+  "nav": [
+    { "label": "Work", "to": "/work" },
+    { "label": "Labs", "to": "/labs" },
+    { "label": "About", "to": "/about" },
+    { "label": "Contact", "to": "/contact" }
+  ],
+
+  "sun": { "position": [47, 19, -24] },
+
+  "planets": [
+    { "label": "Work", "hint": "Client projects", "to": "/work", "color": "#ffb27a", "radius": 10, "position": [-30, 5, 0], "ring": true },
+    { "label": "Labs", "hint": "Prototypes and side projects", "to": "/labs", "color": "#7fe3d0", "radius": 6, "position": [-7, -11, 8] },
+    { "label": "About", "hint": "CV, skills, awards", "to": "/about", "color": "#9db8ff", "radius": 7.5, "position": [14, 9, -6] },
+    { "label": "Contact", "hint": "Say hello", "to": "/contact", "color": "#d6a2ff", "radius": 4.5, "position": [33, -7, 4] }
+  ],
+
+  "social": [
+    { "label": "LinkedIn", "url": "https://www.linkedin.com/in/matthiasrosenthal/" },
+    { "label": "Instagram", "url": "https://www.instagram.com/matze_rosenthal/" },
+    { "label": "YouTube", "url": "https://www.youtube.com/channel/UCBkykbBRBNLBNSRLQ6a5DPg/featured" }
+  ],
+
+  "hero": {
+    "image": "hero.jpg",
+    "headline": ["My name is Matthias!", "I am a Creative Technologist living in Cologne."],
+    "note": "Pick a planet"
+  },
+
+  "about": {
+    "image": "about.jpg",
+    "headline": "Matthias Rosenthal",
+    "subline": "Director Creative Technologies & Partner at Bora Studios",
+    "intro": "Creative Technologist / Technical Director working at Bora Studios & living in Cologne, specialized in Real-time 3D, AR, VR, Motion Tracking & Hardware-Programming.",
+    "facts": [
+      { "label": "Education", "value": "Diplom-Ingenieur Medieninformatik (FH), THM Friedberg, 2005 – 2009" },
+      { "label": "Interests", "value": "MTB, Music, Snowboarding, Traveling, Climbing" },
+      { "label": "Based in", "value": "Cologne, Germany" }
+    ],
+
+    "career": [
+      {
+        "role": "Director Creative Technologies & Partner",
+        "company": "Bora Studios",
+        "url": "https://www.borastudios.com",
+        "period": "Nov 2021 – Present",
+        "location": "Cologne, Germany",
+        "text": "At Bora Bora we craft experiences with new technologies and meaningful narratives. We believe that the freedom of virtual worlds enables new ways of developing interactive, transcendent and memorable experiences. Our playground is the space between the virtual and physical worlds: the phygital metaverse."
+      },
+      {
+        "role": "Technical Director – Motion Experience Lab",
+        "company": "TH Köln – KISD",
+        "url": "https://www.kisd.de",
+        "period": "Nov 2020 – Nov 2021",
+        "location": "Cologne, Germany"
+      },
+      {
+        "role": "Senior Creative Technologist",
+        "company": "Demodern – Creative Technologies",
+        "url": "https://www.demodern.de",
+        "period": "Oct 2015 – Nov 2020",
+        "location": "Cologne, Germany"
+      },
+      {
+        "role": "Software Engineer",
+        "company": "CSC – Computer Sciences Corporation",
+        "url": "https://www.csc.com",
+        "period": "Sep 2014 – Oct 2015",
+        "location": "Cologne, Germany"
+      },
+      {
+        "role": "Senior Frontend Developer",
+        "company": "Ogilvy – DT Digital",
+        "url": "https://www.ogilvy.com.au/",
+        "period": "Sep 2013 – Aug 2014",
+        "location": "Sydney, Australia"
+      },
+      {
+        "role": "Senior RIA- / Web-Developer",
+        "company": "BplusD – Interactive Agency",
+        "url": "https://www.bplusd.de",
+        "period": "Aug 2010 – Aug 2013",
+        "location": "Cologne, Germany"
+      },
+      {
+        "role": "Flash- / Web-Developer",
+        "company": "Grey – Digital",
+        "url": "https://www.grey.com/germany",
+        "period": "Jul 2008 – Jul 2010",
+        "location": "Düsseldorf, Germany"
+      }
+    ],
+
+    "skills": [
+      {
+        "title": "Front End / Game Development",
+        "items": ["Unity 3D", "Touchdesigner", "Ionic", "HTML5", "Vue.js", "Angular", "Android", "iOS", "C++", "C#", "Java"]
+      },
+      {
+        "title": "Back End Development / IoT",
+        "items": ["Arduino", "Raspberry Pi", "Protopixel", "DMX", "Electronics", "Fritzing", "Craft CMS", "PHP", "WordPress", "NodeJS", "SocketIO"]
+      },
+      {
+        "title": "Fields",
+        "items": ["Digital Installations", "AR", "VR", "XR", "Internet of Things", "UX Design", "UX Research", "Information Architecture", "Scrum", "Product Owner"]
+      },
+      {
+        "title": "Tools",
+        "items": ["Git", "SVN", "Premiere Pro", "Cinema 4D", "Maya", "Photoshop", "Illustrator"]
+      }
+    ],
+
+    "languages": [
+      { "name": "German", "level": "Native" },
+      { "name": "English", "level": "Professional working proficiency" },
+      { "name": "French", "level": "Basics" }
+    ],
+
+    "awards": [
+      { "name": "FWA", "detail": "4 x Site of the Day" },
+      { "name": "ISPO Award", "detail": "1 x Gold" },
+      { "name": "AIMIA Award", "detail": "Winner – Australia 2015" },
+      { "name": "ADC", "detail": "2 x Silver, 2 x Bronze" },
+      { "name": "Google Glass Hackathon", "detail": "Winner – Sydney 2014" },
+      { "name": "Interactive Media Award", "detail": "Winner – 2013" },
+      { "name": "DDA", "detail": "1 x Gold, 1 x Bronze" },
+      { "name": "Annual Multimedia Award", "detail": "2 x Gold, 1 x Silver" },
+      { "name": "CSC – Hackathon", "detail": "Winner 2015 – Skills Passport App" }
+    ]
+  },
+
+  "contact": {
+    "headline": "Contact",
+    "subline": "Get in touch with me"
+  },
+
+  "workedFor": [
+    { "label": "Bora Studios", "url": "https://www.borastudios.com" },
+    { "label": "TH Köln – KISD", "url": "https://www.kisd.de" },
+    { "label": "Demodern", "url": "https://www.demodern.de" },
+    { "label": "CSC", "url": "https://www.csc.com" },
+    { "label": "Ogilvy / DT Digital", "url": "https://www.ogilvy.com.au/" },
+    { "label": "BplusD", "url": "https://www.bplusd.de" },
+    { "label": "Grey Digital", "url": "https://www.grey.com/germany" }
+  ]
+}

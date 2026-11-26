@@ -1,0 +1,207 @@
+:root {
+  --bg: #05070f;
+  --surface: #0d111c;
+  --line: rgba(255, 255, 255, 0.1);
+  --text: #ffffff;
+  --muted: #8d93a6;
+  --accent: #ff6600;
+  --gutter: 24px;
+  --max: 1280px;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: 'Montserrat Variable', Montserrat, system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+  min-height: 70vh;
+  /* empty parts of a page let clicks through to the planets and moons behind */
+  pointer-events: none;
+}
+main > * {
+  pointer-events: auto;
+}
+
+html {
+  background: var(--bg);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 500;
+  line-height: 1.25;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.button {
+  display: inline-block;
+  padding: 12px 26px;
+  border: 1px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.button:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 13px;
+  color: #d0d0d0;
+}
+
+/* Text coming from the content files */
+.prose h2 {
+  margin: 1.6em 0 0.5em;
+  font-size: 24px;
+}
+.prose h2:first-child {
+  margin-top: 0;
+}
+.prose p {
+  margin: 0 0 1em;
+  color: #d6d6d6;
+}
+.prose p:last-child {
+  margin-bottom: 0;
+}
+.prose strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.prose a:hover {
+  text-decoration: underline;
+}
+
+/* v-letters (src/fx/letters.js): letters are pulled towards the cursor and
+   bounce back when it has moved on */
+.lw {
+  display: inline-block;
+  white-space: nowrap;
+}
+.lc {
+  display: inline-block;
+  transition: transform 0.75s cubic-bezier(0.3, 1.9, 0.45, 1), opacity 0.4s ease;
+}
+.lc.pull {
+  transition: transform 0.1s linear, opacity 0.1s linear;
+}
+
+/* Until the visitor has pressed Enter (IntroGate.vue) only the universe shows */
+.site-header,
+main,
+.site-footer {
+  transition: opacity 1.2s ease 0.5s;
+}
+html:not(.entered) {
+  overflow: hidden;
+}
+html:not(.entered) .site-header,
+html:not(.entered) main,
+html:not(.entered) .site-footer,
+html:not(.entered) .bodies {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+
+/* Route change */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.2s ease;
+}
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  :root {
+    --gutter: 16px;
+  }
+  body {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
