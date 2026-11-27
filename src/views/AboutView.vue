@@ -15,7 +15,7 @@ const about = site.about
         <div class="intro-text">
           <h1 v-letters>{{ about.headline }}</h1>
           <p v-letters class="subline">{{ about.subline }}</p>
-          <p class="lead">{{ about.intro }}</p>
+          <p v-letters class="lead">{{ about.intro }}</p>
           <dl>
             <template v-for="f in about.facts" :key="f.label">
               <dt>{{ f.label }}</dt>
@@ -32,7 +32,7 @@ const about = site.about
         <li v-for="job in about.career" :key="job.period">
           <p class="period">{{ job.period }}<br />{{ job.location }}</p>
           <div>
-            <h3>{{ job.role }}</h3>
+            <h3 v-letters>{{ job.role }}</h3>
             <p class="company">
               <a v-if="job.url" :href="job.url" target="_blank" rel="noopener">{{ job.company }}</a>
               <template v-else>{{ job.company }}</template>
@@ -47,7 +47,7 @@ const about = site.about
       <h2 v-letters>Skills</h2>
       <div class="skills">
         <div v-for="group in about.skills" :key="group.title">
-          <h3>{{ group.title }}</h3>
+          <h3 v-letters>{{ group.title }}</h3>
           <ul class="tags">
             <li v-for="item in group.items" :key="item">{{ item }}</li>
           </ul>

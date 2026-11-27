@@ -138,6 +138,7 @@ uniform float uPx;        // size of one block in px
 uniform float uImgAspect;
 uniform float uRectAspect;
 uniform vec2 uMouse;
+uniform vec2 uWake;       // where the cursor was a moment ago
 uniform float uHolo;      // 1 = hologram look, 2 = signal look
 uniform sampler2D uTex;
 
@@ -188,31 +189,37 @@ void main() {
   vec2 way = to - from;
   p += normalize(vec2(-way.y, way.x) + 0.00001) * sin(t * 3.14159) * (aSeed - 0.5) * 0.5;
 
-  // the assembled image gives way to the cursor
+  // The cursor is a small black hole for the image. Blocks keep their size.
+  // uWake is the cursor a moment ago: what it let go of settles slowly.
   vec2 d = p - uMouse;
   d.x *= uAspect;
   float dist = length(d);
-  float f = exp(-dist * dist * 22.0) * uForce * t;
-  vec2 dir = d / (dist + 0.0001);
-  vec2 push = dir * f * 0.07 + vec2(-dir.y, dir.x) * f * 0.03;
-  push.x /= uAspect;
-  p += push;
+  float pull = exp(-dist * dist * 16.0) * uForce * t;
+  vec2 w = p - uWake;
+  w.x *= uAspect;
+  float wake = exp(-dot(w, w) * 16.0) * uForce * t;
 
-  // Around that hole the blocks come loose and float like the dust in space:
-  // each one wanders on its own small loop, and the whole neighbourhood
-  // turns slowly around the cursor. The reach is wider than the push.
-  float loose = exp(-dist * dist * 6.0) * uForce * t;
-  vec2 wander = vec2(sin(uTime * 1.3 + aSeed * 40.0), cos(uTime * 1.1 + aSeed * 27.0)) * 0.03
-              + vec2(sin(uTime * 0.37 + aSeed * 11.0), cos(uTime * 0.43 + aSeed * 17.0)) * 0.025;
-  float turn = loose * (0.5 + 0.5 * sin(uTime * 0.6 + aSeed * 6.2831)) * 0.9;
-  vec2 swirl = vec2(d.x * cos(turn) - d.y * sin(turn), d.x * sin(turn) + d.y * cos(turn)) - d;
-  vec2 drift = wander * loose + swirl;
-  drift.x /= uAspect;
-  p += drift;
-  f += loose * 0.25;
+  // everything nearby is drawn in and swings around the cursor
+  float swing = pull * (1.2 + 0.8 * sin(uTime * 0.6 + aSeed * 6.2831));
+  vec2 q = vec2(d.x * cos(swing) - d.y * sin(swing), d.x * sin(swing) + d.y * cos(swing));
+  q *= 1.0 - pull * 0.45;
+
+  // about a quarter of the blocks are caught and circle it like small
+  // planets, each on its own orbit, some of them the other way round
+  float held = step(0.72, fract(aSeed * 7.31)) * smoothstep(0.2, 0.75, pull);
+  float turn = uTime * (0.7 + 1.5 * fract(aSeed * 3.1)) * (fract(aSeed * 5.7) > 0.5 ? 1.0 : -1.0) + aSeed * 40.0;
+  q = mix(q, vec2(cos(turn), sin(turn) * 0.7) * (0.035 + 0.1 * fract(aSeed * 13.7)), held);
+
+  // and whatever has been disturbed drifts a little, like dust in space
+  float afloat = max(pull, wake * 0.7);
+  q += vec2(sin(uTime * 1.6 + aSeed * 40.0), cos(uTime * 1.3 + aSeed * 27.0)) * afloat * 0.012;
+  vec2 moved = q - d;
+  moved.x /= uAspect;
+  p += moved;
 
   gl_Position = vec4(p, 0.0, 1.0);
-  gl_PointSize = mix(uPx * 0.5, uPx, t) * (1.0 + f * 1.4);
+  gl_PointSize = mix(uPx * 0.5, uPx, t);
+  float f = pull * 0.5 + wake * 0.15; // only used for the colour fringe from here on
   vUv = cover(aGrid);
   vT = t;
   vF = f + band * 0.6;
@@ -315,6 +322,7 @@ export class Universe {
     this.shared = {
       uTime: { value: 0 },
       uMouse: { value: new THREE.Vector2(0, 0) },
+      uWake: { value: new THREE.Vector2(0, 0) },
       uForce: { value: 0 },
       uAspect: { value: 1 },
       uScale: { value: 1 },
@@ -355,14 +363,35 @@ export class Universe {
     this.planets = planets.map((cfg) => this.buildPlanet(cfg))
     this.moons = this.buildMoons(moons)
 
+    // Mouse and pen: the black hole follows the pointer. Fingers are handled
+    // below, because the browser stops sending pointer moves once a touch
+    // starts to scroll the page.
     this.onMove = (e) => {
+      if (e.pointerType === 'touch') return
       this.mouseTarget.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1)
       this.forceTarget = 1
     }
     this.onLeave = () => (this.forceTarget = 0)
+    // Touch: the hole is there only while a finger is down or moving.
+    this.onTouch = (e) => {
+      const finger = e.touches[0]
+      if (!finger) return
+      this.mouseTarget.set((finger.clientX / window.innerWidth) * 2 - 1, -(finger.clientY / window.innerHeight) * 2 + 1)
+      if (e.type === 'touchstart') {
+        // it opens under the finger instead of travelling there from the last spot
+        this.mouse.copy(this.mouseTarget)
+        this.shared.uWake.value.copy(this.mouseTarget)
+      }
+      this.forceTarget = 1
+    }
+    this.onTouchEnd = (e) => e.touches.length || (this.forceTarget = 0)
     this.onResize = () => this.resize()
     window.addEventListener('pointermove', this.onMove, { passive: true })
     document.documentElement.addEventListener('pointerleave', this.onLeave)
+    window.addEventListener('touchstart', this.onTouch, { passive: true })
+    window.addEventListener('touchmove', this.onTouch, { passive: true })
+    window.addEventListener('touchend', this.onTouchEnd)
+    window.addEventListener('touchcancel', this.onTouchEnd)
     window.addEventListener('resize', this.onResize)
 
     this.resize()
@@ -857,6 +886,7 @@ export class Universe {
       uniforms: {
         uTime: this.shared.uTime,
         uMouse: this.shared.uMouse,
+        uWake: this.shared.uWake,
         uForce: this.shared.uForce,
         uAspect: this.shared.uAspect,
         uRect: { value: new THREE.Vector4() },
@@ -957,6 +987,7 @@ export class Universe {
     const ease = (rate) => 1 - Math.exp(-dt * rate)
     this.mouse.lerp(this.mouseTarget, ease(7))
     u.uMouse.value.copy(this.mouse)
+    u.uWake.value.lerp(this.mouseTarget, ease(1.7)) // trails well behind the cursor
     u.uForce.value += ((this.reduced ? 0.3 : 1) * this.forceTarget - u.uForce.value) * ease(4)
     u.uDim.value += (this.dimTarget - u.uDim.value) * ease(3)
 
@@ -1145,6 +1176,10 @@ export class Universe {
     cancelAnimationFrame(this.frame)
     window.removeEventListener('pointermove', this.onMove)
     document.documentElement.removeEventListener('pointerleave', this.onLeave)
+    window.removeEventListener('touchstart', this.onTouch)
+    window.removeEventListener('touchmove', this.onTouch)
+    window.removeEventListener('touchend', this.onTouchEnd)
+    window.removeEventListener('touchcancel', this.onTouchEnd)
     window.removeEventListener('resize', this.onResize)
     this.disposeImage()
     this.scene.traverse((o) => {

@@ -213,14 +213,126 @@ html:not(.entered) .pin {
   visibility: hidden !important;
 }
 
-/* Route change */
-.page-enter-active,
-.page-leave-active {
-  transition: opacity 0.2s ease;
+/* Pages build up and clear away element by element. src/fx/reveal.js gives
+   each element its place in the row (--i) and marks headlines as "mask". */
+.rv-in {
+  animation: rv-fade 0.5s ease backwards;
 }
-.page-enter-from,
-.page-leave-to {
-  opacity: 0;
+.rv-in [data-rv] {
+  animation: rv-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(0.1s + var(--i, 0) * 70ms);
+}
+.rv-in [data-rv='mask'] {
+  animation-name: rv-unmask;
+  animation-duration: 1.1s;
+}
+.rv-out {
+  animation: rv-gone 0.42s ease-in forwards;
+  pointer-events: none;
+}
+.rv-out [data-rv] {
+  animation: rv-sink 0.3s cubic-bezier(0.6, 0, 0.9, 0.3) forwards;
+  animation-delay: calc(min(var(--i, 0), 5) * 22ms);
+}
+@keyframes rv-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rv-gone {
+  to {
+    opacity: 0;
+  }
+}
+/* rises and grows into place */
+@keyframes rv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.96);
+  }
+}
+/* headlines come up from behind an edge */
+@keyframes rv-unmask {
+  from {
+    opacity: 0;
+    clip-path: inset(0 -30% 100% -30%);
+    transform: translateY(60%);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(-30%);
+  }
+}
+@keyframes rv-sink {
+  to {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.97);
+  }
+}
+/* Timelines (projects by year, leaderboard) build up step by step: the line
+   is drawn from the left, then tick, label and tiles follow year by year.
+   --n is the place of a year or entry on the line, --m of a tile in its year. */
+.rv-in [data-rv='line'] {
+  --t: calc(0.15s + var(--i, 0) * 70ms);
+  animation: none;
+}
+.rv-in [data-rv='line'] .line::before {
+  transform-origin: 0 50%;
+  animation: tl-draw 1.2s cubic-bezier(0.16, 1, 0.3, 1) var(--t) backwards;
+}
+.rv-in [data-rv='line'] :is(.year, .entry) > i {
+  transform-origin: 50% 100%;
+  animation: tl-tick 0.4s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+  animation-delay: calc(var(--t) + 0.2s + var(--n, 0) * 55ms);
+}
+.rv-in [data-rv='line'] :is(.year, .entry) > b {
+  animation: rv-fade 0.5s ease backwards;
+  animation-delay: calc(var(--t) + 0.26s + var(--n, 0) * 55ms);
+}
+.rv-in [data-rv='line'] .tiles a {
+  animation: tl-pop 0.55s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+  animation-delay: calc(var(--t) + 0.32s + var(--n, 0) * 55ms + var(--m, 0) * 45ms);
+}
+.rv-in [data-rv='line'] .tile {
+  animation: tl-pop-centred 0.55s cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+  animation-delay: calc(var(--t) + 0.32s + var(--n, 0) * 55ms);
+}
+@keyframes tl-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes tl-tick {
+  from {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+}
+@keyframes tl-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0);
+  }
+}
+/* same for tiles that are centred on their tick with a transform */
+@keyframes tl-pop-centred {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px) scale(0);
+  }
+}
+
+/* the header comes down once the visitor has entered */
+html.entered .site-header {
+  animation: rv-drop 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.25s backwards;
+}
+@keyframes rv-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
 }
 
 :focus-visible {
@@ -241,5 +353,13 @@ html:not(.entered) .pin {
   * {
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+  .rv-in,
+  .rv-out,
+  [data-rv],
+  [data-rv] *,
+  [data-rv] *::before,
+  html.entered .site-header {
+    animation: none !important;
   }
 }

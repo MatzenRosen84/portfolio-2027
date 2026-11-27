@@ -7,6 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { projectAsset } from '../content'
 import { stage, yearOf } from '../fx/stage'
 import { diveInto } from '../fx/dive'
+import { planet as planetSound } from '../fx/audio'
 
 const site = inject('site')
 const projects = inject('projects')
@@ -44,6 +45,11 @@ const shortName = (p) => (p.title.includes(' – ') ? p.title.split(' – ')[0] 
 const pin = site.planets.find((p) => p.pin)?.pin
 const degrees = (value, plus, minus) => `${Math.abs(value).toFixed(2)}° ${value >= 0 ? plus : minus}`
 let universe
+// a hovered planet lights up and holds its chord (audio.js)
+const hoverPlanet = (i) => {
+  universe?.setHoverPlanet(i)
+  planetSound(i)
+}
 
 
 // what the camera should look at for the current page
@@ -141,13 +147,13 @@ onBeforeUnmount(() => {
       <RouterLink
         :to="planet.to"
         :tabindex="view.mode === 'home' ? 0 : -1"
-        @pointerenter="universe?.setHoverPlanet(i)"
-        @pointerleave="universe?.setHoverPlanet(-1)"
-        @focus="universe?.setHoverPlanet(i)"
-        @blur="universe?.setHoverPlanet(-1)"
+        @pointerenter="hoverPlanet(i)"
+        @pointerleave="hoverPlanet(-1)"
+        @focus="hoverPlanet(i)"
+        @blur="hoverPlanet(-1)"
       >
         <span v-letters class="name">{{ planet.label }}</span>
-        <span v-if="planet.hint" class="hint">{{ planet.hint }}</span>
+        <span v-if="planet.hint" v-letters class="hint">{{ planet.hint }}</span>
       </RouterLink>
     </div>
     <!-- the ship that circles the planets: hover it for the way into the game -->
@@ -159,13 +165,13 @@ onBeforeUnmount(() => {
         @pointerenter="universe?.setHoverShip(true)"
         @pointerleave="universe?.setHoverShip(false)"
       >
-        <span class="name">Let's play <i aria-hidden="true">→</i></span>
+        <span v-letters class="name">Let's play <i aria-hidden="true">→</i></span>
       </RouterLink>
     </div>
   </nav>
 
   <div class="rings" :class="{ show: view.mode === 'section' && stage.ready }" aria-hidden="true">
-    <span v-for="ring in rings" :key="ring.to + ring.year" ref="ringEls">{{ ring.year || '' }}</span>
+    <span v-for="ring in rings" :key="ring.to + ring.year" ref="ringEls"><i>{{ String(ring.year || '').slice(0, 2) }}</i>{{ String(ring.year || '').slice(2) }}</span>
   </div>
 
   <!-- one label per moon; they are also the keyboard path through a section -->
@@ -334,8 +340,30 @@ onBeforeUnmount(() => {
   will-change: transform;
   transition: color 0.3s;
 }
+.rings span i {
+  font-style: normal;
+}
 .rings span.on {
   color: var(--accent);
+}
+/* small screens: the rings are close together, so the labels shrink to two
+   digits and only every second one shows (plus the highlighted one) */
+@media (max-width: 760px) {
+  .rings span {
+    top: -5px;
+    left: -8px;
+    width: 16px;
+    font-size: 8px;
+    line-height: 10px;
+    letter-spacing: 0;
+    border-radius: 5px;
+  }
+  .rings span i {
+    display: none;
+  }
+  .rings span:nth-child(even):not(.on) {
+    display: none;
+  }
 }
 
 /* moons carry no text; the title shows on hover, or for the few moons that

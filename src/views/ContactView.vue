@@ -15,20 +15,20 @@ const site = inject('site')
 
       <div class="grid">
         <div>
-          <p class="eyebrow">Email</p>
+          <p v-letters class="eyebrow">Email</p>
           <p class="mail">
             <a v-letters :href="`mailto:${site.email}`">{{ site.email }}</a>
           </p>
         </div>
         <div v-if="site.contact.address">
-          <p class="eyebrow">Address</p>
+          <p v-letters class="eyebrow">Address</p>
           <address>
             <template v-for="(line, i) in site.contact.address" :key="i"><br v-if="i" />{{ line }}</template>
           </address>
         </div>
       </div>
 
-      <p class="eyebrow">Elsewhere</p>
+      <p v-letters class="eyebrow">Elsewhere</p>
       <ul>
         <li v-for="s in site.social" :key="s.url">
           <a :href="s.url" class="button" target="_blank" rel="noopener">

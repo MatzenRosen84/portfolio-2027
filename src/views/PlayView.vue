@@ -1,9 +1,9 @@
 <script setup>
 // The game page: start screen, the game itself (src/game/game.js), then the
 // score with a form for the leaderboard.
-import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { loadScores, saveScore } from '../game/scores'
-import { playSound } from '../game/sfx'
+import { gameSound, playSound } from '../game/sfx'
 import { sound } from '../fx/sound'
 
 const site = inject('site')
@@ -22,6 +22,11 @@ const CREDITS = [
 ]
 
 const canvas = ref(null)
+const section = ref(null)
+const panel = ref(null)
+const bottom = ref(null)
+const sucking = ref(false)
+const veil = ref(null)
 const layer = ref(null)
 const state = ref('intro') // intro | loading | playing | over
 const hud = ref({ score: 0, shields: 5, multiplier: 1, found: 0, planets: 6, edge: false, danger: false, scan: null })
@@ -44,6 +49,10 @@ const error = ref('')
 const touch = window.matchMedia('(hover: none)').matches
 const number = new Intl.NumberFormat('de-DE')
 const best = computed(() => board.value.scores[0]?.score || 0)
+// the ten best, lowest on the left and the best on the right, like the
+// project timeline runs from old to new
+const top = computed(() => board.value.scores.slice(0, 10).map((s, i) => ({ ...s, place: i + 1 })).reverse())
+const day = (date) => (date ? date.split('-').reverse().join('.') : '') // 2026-11-27 -> 27.11.2026
 let game
 let models
 
@@ -68,6 +77,7 @@ onMounted(async () => {
           setTimeout(() => (flash.value = false), 180)
         },
         sound: (which) => sound.playing && playSound(which),
+        state: gameSound,
         message: (text) => {
           message.value = text
           clearTimeout(messageTimer)
@@ -92,13 +102,82 @@ onMounted(async () => {
 onBeforeUnmount(() => {
   clearTimeout(messageTimer)
   game?.dispose()
+  gameSound(null)
+  game = null
 })
 
-async function start() {
-  if (!game || state.value === 'loading') return
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+const SUCK = 950 // ms
+const SHADE = 'rgba(0, 0, 0, 0.72)' // the dark layer, also ".shade" below
+
+// The dark layer breaks into blocks, like the header images, and the blocks
+// are drawn into the point (x, y) on spiral paths, the near ones first.
+function suckVeil(canvas, x, y) {
+  const w = window.innerWidth, h = window.innerHeight
+  const dpr = Math.min(window.devicePixelRatio || 1, 2)
+  canvas.width = w * dpr
+  canvas.height = h * dpr
+  const ctx = canvas.getContext('2d')
+  ctx.scale(dpr, dpr)
+  const cell = Math.max(18, Math.round(Math.max(w, h) / 64))
+  const far = Math.hypot(Math.max(x, w - x), Math.max(y, h - y))
+  const blocks = []
+  for (let cy = cell / 2; cy < h + cell; cy += cell) {
+    for (let cx = cell / 2; cx < w + cell; cx += cell) {
+      const dist = Math.hypot(cx - x, cy - y)
+      blocks.push({
+        dist,
+        angle: Math.atan2(cy - y, cx - x),
+        delay: (dist / far) * 0.3 + Math.random() * 0.15,
+        turn: (1.2 + Math.random() * 1.8) * (Math.random() < 0.85 ? 1 : -1),
+      })
+    }
+  }
+  return new Promise((done) => {
+    const begin = performance.now()
+    const frame = (now) => {
+      const t = Math.min(1, (now - begin) / SUCK)
+      ctx.clearRect(0, 0, w, h)
+      ctx.fillStyle = SHADE
+      const gap = 1 - 0.14 * Math.min(1, t * 8) // the grid shows first
+      for (const b of blocks) {
+        const k = Math.min(1, Math.max(0, (t - b.delay) / 0.55))
+        if (k >= 1) continue
+        const e = k * k * k // slow at first, then torn in
+        const r = b.dist * (1 - e)
+        const a = b.angle + e * b.turn
+        const size = cell * gap * (1 - 0.8 * e)
+        ctx.fillRect(x + Math.cos(a) * r - size / 2, y + Math.sin(a) * r - size / 2, size, size)
+      }
+      if (t < 1 && canvas.isConnected) requestAnimationFrame(frame)
+      else done()
+    }
+    requestAnimationFrame(frame)
+  })
+}
+let starting = false
+
+async function start(event) {
+  if (!game || starting) return
+  starting = true
+  const button = event?.currentTarget
   // usually the models are there long before Start is pressed
-  state.value = 'loading'
+  if (state.value === 'intro') state.value = 'loading'
   await models
+  if (!reduced && section.value) {
+    // The text and the leaderboard fly past the viewer like the gate at the
+    // very beginning. The dark layer alone is drawn into the pressed button.
+    const rect = button?.getBoundingClientRect?.()
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2
+    const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2
+    sucking.value = true
+    playSound('start')
+    await nextTick()
+    if (veil.value) await suckVeil(veil.value, x, y)
+  }
+  sucking.value = false
+  starting = false
+  if (!game) return // the page was left meanwhile
   state.value = 'playing'
   game.start()
 }
@@ -126,7 +205,7 @@ async function submit() {
 </script>
 
 <template>
-  <section class="play" :class="state">
+  <section ref="section" class="play" :class="[state, { sucking }]">
     <canvas ref="canvas" class="game" aria-hidden="true"></canvas>
     <div ref="layer" class="markers" aria-hidden="true"></div>
     <div class="flash" :class="{ on: flash }"></div>
@@ -148,22 +227,31 @@ async function submit() {
       <p v-else-if="hud.scan != null" class="toast scan">Scanning planet {{ hud.scan }} %</p>
     </template>
 
-    <div v-else class="panel">
-      <div class="card">
-        <template v-if="state === 'intro' || state === 'loading'">
+    <template v-else>
+      <canvas v-if="sucking" ref="veil" class="veil" aria-hidden="true"></canvas>
+      <div v-else class="shade"></div>
+      <div ref="panel" class="panel">
+        <div v-if="state === 'intro' || state === 'loading'" class="intro">
           <h1 v-letters>Signal Run</h1>
-          <p class="lead">Find the planets. Survive the enemies and the black holes.</p>
-          <p v-if="touch" class="keys"><b>Drag</b> anywhere to steer. The guns fire by themselves when a target is in front of you.</p>
-          <p v-else class="keys"><b>Mouse</b> or <b>WASD</b> to steer, <b>space</b> to shoot.</p>
+          <p class="lead" v-letters>Find the planets. Survive the enemies and the black holes.</p>
           <p v-if="failed" class="error">The game needs WebGL, which this browser does not offer.</p>
-          <button v-else class="button go" :disabled="state === 'loading'" @click="start">
-            <span v-letters>{{ state === 'loading' ? 'Loading ships' : 'Start' }}</span><span class="arrow" aria-hidden="true">→</span>
+          <button v-else class="launch" :disabled="state === 'loading'" @click="start">
+            <span v-letters>{{ state === 'loading' ? 'Loading' : 'Start' }}</span>
           </button>
-        </template>
+          <ul v-if="touch" class="keys">
+            <li><kbd>Drag</kbd><span>steer</span></li>
+            <li><kbd>Auto</kbd><span>fire</span></li>
+          </ul>
+          <ul v-else class="keys">
+            <li><kbd>Mouse</kbd><kbd>WASD</kbd><span>steer</span></li>
+            <li><kbd>Space</kbd><span>shoot</span></li>
+            <li><kbd>Shift</kbd><span>boost</span></li>
+          </ul>
+        </div>
 
-        <template v-else>
-          <p class="eyebrow">{{ ENDINGS[result.reason] }}</p>
-          <p class="final">{{ number.format(result.score) }}</p>
+        <div v-else class="card">
+          <p v-letters class="eyebrow">{{ ENDINGS[result.reason] }}</p>
+          <p v-letters class="final">{{ number.format(result.score) }}</p>
           <p class="stats">
             {{ result.planets }} of {{ hud.planets }} planets · {{ result.kills }} hits<template v-if="result.score > best && !saved"> · new high score</template>
           </p>
@@ -187,29 +275,37 @@ async function submit() {
             <p>{{ rank ? `Saved. You are number ${rank}.` : 'Saved.' }}</p>
             <button class="button" @click="start"><span v-letters>Play again</span><span class="arrow" aria-hidden="true">→</span></button>
           </div>
-        </template>
-      </div>
+        </div>
 
-      <div class="card board">
-        <p class="eyebrow">Leaderboard</p>
-        <p v-if="!board.remote" class="note">Scores are only saved in this browser at the moment.</p>
-        <ol v-if="board.scores.length">
-          <li v-for="(s, i) in board.scores.slice(0, 10)" :key="i">
-            <span class="pos">{{ i + 1 }}</span>
-            <span class="who">
-              <b>{{ s.name }}</b>
-              <small v-if="s.comment">{{ s.comment }}</small>
-            </span>
-            <span class="pts">{{ number.format(s.score) }}</span>
-          </li>
-        </ol>
-        <p v-else class="note">Nobody yet. The first place is free.</p>
         <p class="credit">
           Ship models, CC BY 4.0:
           <template v-for="(c, i) in CREDITS" :key="c.url"><template v-if="i">, </template><a :href="c.url" target="_blank" rel="noopener">{{ c.text }}</a></template>
         </p>
       </div>
-    </div>
+
+      <!-- the leaderboard: a line along the bottom like the project timeline, best score on the right -->
+      <div ref="bottom" class="bottom">
+        <p class="boardhead">
+          <b v-letters>Leaderboard</b>
+          <span v-if="!top.length">Nobody yet. The first place is free.</span>
+          <span v-else-if="!board.remote">Only saved in this browser at the moment</span>
+        </p>
+        <nav class="timeline" aria-label="Leaderboard">
+          <ol class="line" :style="{ minWidth: `${top.length * 84}px` }">
+            <li v-for="(s, n) in top" :key="s.place" class="entry" :class="{ best: s.place === 1, me: saved && rank === s.place }" :style="{ '--n': n }" tabindex="0">
+              <p class="tip">
+                <b>{{ s.name }}</b>
+                <span v-if="s.comment">{{ s.comment }}</span>
+                <small>{{ number.format(s.score) }}<template v-if="s.date"> · {{ day(s.date) }}</template></small>
+              </p>
+              <span class="tile">{{ number.format(s.score) }}</span>
+              <i></i>
+              <b>{{ s.place }} · {{ s.name }}</b>
+            </li>
+          </ol>
+        </nav>
+      </div>
+    </template>
   </section>
 </template>
 
@@ -281,6 +377,61 @@ async function submit() {
 }
 .markers :deep(.hole i) {
   border-style: dashed;
+}
+/* visited planets: a pin that says so */
+.markers :deep(.marker.found) {
+  color: var(--accent);
+}
+.markers :deep(.marker.found i) {
+  left: -8px;
+  top: -8px;
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  background: currentColor;
+  box-shadow: 0 0 18px currentColor;
+  opacity: 1;
+}
+/* a short line up to the label */
+.markers :deep(.marker.found i::before) {
+  content: '';
+  position: absolute;
+  left: calc(50% - 0.5px);
+  bottom: calc(100% + 2px);
+  width: 1px;
+  height: 22px;
+  background: currentColor;
+}
+/* a ring that keeps running outwards */
+.markers :deep(.marker.found i::after) {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  animation: found 2s ease-out infinite;
+}
+.markers :deep(.marker.found span) {
+  top: auto;
+  bottom: 32px;
+  padding: 6px 10px 6px 12px;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 16px rgba(255, 102, 0, 0.55);
+  color: #05070f;
+  font-size: 11px;
+  font-weight: 700;
+  text-shadow: none;
+}
+@keyframes found {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
 }
 /* off screen: an arrow at the edge pointing the way */
 .markers :deep(.off i) {
@@ -406,18 +557,141 @@ async function submit() {
     opacity: 0.45;
   }
 }
+/* a dark veil over the scene, so the type and the leaderboard read well */
+.shade {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: rgba(0, 0, 0, 0.72);
+  pointer-events: none;
+}
+/* the same layer as blocks while it is drawn into the button (suckVeil) */
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Start pressed: the type and the leaderboard fly past the viewer, as the
+   gate does at the very beginning (IntroGate.vue) */
+.sucking .panel,
+.sucking .bottom {
+  opacity: 0;
+  transform: scale(1.6);
+  pointer-events: none;
+  transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.6, 0, 0.8, 0.4);
+}
+.sucking .bottom * {
+  pointer-events: none;
+}
+
+/* start screen: no box, just type over the scene */
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.lead {
+  margin: 14px 0 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(16px, 2vw, 21px);
+  color: #c9cddb;
+}
+/* same round button as Enter at the very beginning */
+.launch {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  margin: 46px 0 40px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  background: rgba(5, 7, 15, 0.4);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1), border-color 0.25s, background 0.25s;
+}
+.launch span {
+  margin-right: -0.42em;
+}
+.launch::before,
+.launch::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  animation: orbit 2.6s ease-out infinite;
+}
+.launch::after {
+  animation-delay: 1.3s;
+}
+.launch:hover,
+.launch:focus-visible {
+  transform: scale(1.12);
+  border-color: var(--accent);
+  background: rgba(255, 102, 0, 0.16);
+  outline: none;
+}
+.launch:disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+@keyframes orbit {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
 .keys {
-  margin: 0 0 24px;
-  font-size: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 26px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
   color: var(--muted);
 }
-.keys b {
+.keys li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.keys kbd {
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 6px;
+  background: rgba(5, 7, 15, 0.45);
   color: var(--text);
+  font: inherit;
   font-weight: 600;
 }
+.keys span {
+  margin-left: 2px;
+}
 .credit {
-  margin: 18px 0 0;
+  width: 100%;
+  margin: 28px 0 0;
   font-size: 11px;
+  text-align: center;
+  color: var(--muted);
 }
 .credit a {
   color: var(--muted);
@@ -497,11 +771,12 @@ async function submit() {
 
 .panel {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   justify-content: center;
-  align-items: flex-start;
-  gap: 24px;
-  padding: 72px var(--gutter) 48px;
+  align-items: center;
+  min-height: calc(100svh - 64px);
+  /* room at the bottom for the leaderboard line */
+  padding: 72px var(--gutter) 150px;
 }
 .card {
   width: min(100%, 420px);
@@ -512,31 +787,12 @@ async function submit() {
   backdrop-filter: blur(8px);
 }
 h1 {
-  margin: 0 0 10px;
-  font-size: clamp(26px, 3.4vw, 36px);
+  margin: 0 -0.3em 0 0;
+  font-size: clamp(34px, 8.5vw, 104px);
   font-weight: 600;
-  letter-spacing: 0.2em;
+  line-height: 1.05;
+  letter-spacing: 0.3em;
   text-transform: uppercase;
-}
-.lead {
-  margin: 0 0 18px;
-  color: #c9cddb;
-  font-size: 15px;
-}
-.how {
-  margin: 0 0 26px;
-  padding: 0;
-  list-style: none;
-  font-size: 14px;
-  color: var(--muted);
-}
-.how li {
-  padding: 7px 0;
-  border-top: 1px solid var(--line);
-}
-.how b {
-  color: var(--text);
-  font-weight: 600;
 }
 .final {
   margin: 0;
@@ -607,53 +863,188 @@ input:focus {
   font-size: 14px;
   color: #ff8f6b;
 }
-.note {
+
+/* leaderboard: a line with one mark per score, built like the project
+   timeline in WorkView.vue */
+.bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding-bottom: 14px;
+  background: linear-gradient(to top, rgba(5, 7, 15, 0.9) 60px, transparent 150px);
+  pointer-events: none;
+}
+.boardhead {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 96px;
   margin: 0;
-  font-size: 13px;
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
   color: var(--muted);
 }
-.board ol {
-  margin: 8px 0 0;
+.boardhead b {
+  margin-right: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+.timeline {
+  /* room above the line for the card of a hovered score */
+  padding: 110px calc(var(--gutter) + 30px) 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.line {
+  position: relative;
+  display: flex;
+  height: 66px;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-.board li {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-  padding: 8px 0;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
+.line::before {
+  content: '';
+  position: absolute;
+  left: -26px;
+  right: -26px;
+  bottom: 22px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.3) 4%, rgba(255, 255, 255, 0.3) 96%, transparent);
 }
-.board li:first-child {
-  border-top: 0;
+.entry {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  outline: none;
 }
-.board li:first-child b {
+.entry > i {
+  position: absolute;
+  left: calc(50% - 0.5px);
+  bottom: 19px;
+  width: 1px;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.45);
+  transition: background 0.2s, height 0.2s;
+}
+/* place and name below the line */
+.entry > b {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 0;
+  overflow: hidden;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  transition: color 0.2s;
+}
+/* the score sits on the line like a project tile and blows up the same way */
+.tile {
+  position: absolute;
+  left: 50%;
+  bottom: 32px;
+  padding: 6px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  background: rgba(5, 7, 15, 0.6);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0.8;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  pointer-events: auto;
+  transition: transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1), border-color 0.2s, opacity 0.2s, box-shadow 0.2s;
+}
+.entry.best .tile,
+.entry.me .tile {
+  border-color: var(--accent);
+  color: var(--accent);
+  opacity: 1;
+}
+.entry.me > b {
+  color: var(--text);
+}
+.entry:hover .tile,
+.entry:focus-visible .tile {
+  z-index: 2;
+  opacity: 1;
+  border-color: var(--accent);
+  transform: translateX(-50%) scale(1.5);
+  box-shadow: 0 0 0 2px rgba(255, 102, 0, 0.2), 0 6px 18px rgba(0, 0, 0, 0.6);
+}
+.entry:hover > b,
+.entry:focus-visible > b {
   color: var(--accent);
 }
-.pos {
-  width: 2ch;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-  text-align: right;
+.entry:hover > i,
+.entry:focus-visible > i {
+  height: 11px;
+  background: var(--accent);
 }
-.who {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
+/* name, comment and date of the score under the cursor */
+.tip {
+  position: absolute;
+  left: 50%;
+  bottom: 80px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: 220px;
+  margin: 0;
+  padding: 7px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(5, 7, 15, 0.9);
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 8px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-.who b {
+.entry:hover .tip,
+.entry:focus-visible .tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+.tip b {
+  font-size: 13px;
   font-weight: 600;
+  line-height: 1.3;
 }
-.who small {
-  display: block;
-  color: var(--muted);
+.tip span {
   font-size: 12px;
   line-height: 1.4;
+  color: #c9cddb;
+  overflow-wrap: anywhere;
 }
-.pts {
-  font-weight: 600;
+.tip small {
+  margin-top: 2px;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+@media (max-width: 760px) {
+  .timeline {
+    pointer-events: auto; /* scrolls sideways on small screens */
+  }
+  .keys {
+    gap: 10px 16px;
+  }
 }
 @media (max-width: 560px) {
   .card {

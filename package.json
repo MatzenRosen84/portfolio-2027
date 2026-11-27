@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "check": "node -e \"process.env.CHECK_ONLY='1';import('vite').then(v=>v.build())\"",
     "preview": "vite preview"
   },
   "dependencies": {

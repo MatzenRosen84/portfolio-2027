@@ -6,6 +6,7 @@ import App from './App.vue'
 import { createSiteRouter } from './router'
 import { loadJson } from './content'
 import { letters } from './fx/letters'
+import { installSoundscape } from './fx/soundscape'
 
 // All content lives in /public/content. Both files are small, so they are
 // loaded once before the app starts and handed to every component.
@@ -20,7 +21,9 @@ Promise.all([loadJson('site.json'), loadJson('projects.json')])
       app.provide('site', site)
       app.provide('projects', projects)
       app.directive('letters', letters)
-      app.use(createSiteRouter(site))
+      const router = createSiteRouter(site, projects)
+      app.use(router)
+      installSoundscape(router, projects)
       app.mount('#app')
     },
     (err) => {

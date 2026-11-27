@@ -67,7 +67,7 @@ onBeforeUnmount(leave)
   <section class="section" :class="{ diving: stage.dive }">
     <div class="panel">
       <h1 v-letters>{{ planet?.label }}</h1>
-      <p v-if="planet?.hint" class="hint">{{ planet.hint }}</p>
+      <p v-if="planet?.hint" v-letters class="hint">{{ planet.hint }}</p>
     </div>
 
     <div class="bottom">
@@ -78,11 +78,12 @@ onBeforeUnmount(leave)
 
       <nav ref="timeline" class="timeline" :aria-label="`${planet?.label} projects by year`">
         <div class="line" :style="{ minWidth: `${Math.round(room * 46)}px` }">
-          <div v-for="y in years" :key="y.year" class="year" :class="{ empty: !y.items.length, lit: stage.ringYear === y.year }" :style="{ flexGrow: y.room }">
+          <div v-for="(y, n) in years" :key="y.year" class="year" :class="{ empty: !y.items.length, lit: stage.ringYear === y.year }" :style="{ flexGrow: y.room, '--n': n }">
             <div class="tiles">
               <a
-                v-for="p in y.items"
+                v-for="(p, m) in y.items"
                 :key="p.slug"
+                :style="{ '--m': m }"
                 :href="`/projects/${p.slug}`"
                 :class="{ active: stage.hover === p.slug }"
                 :data-slug="p.slug"

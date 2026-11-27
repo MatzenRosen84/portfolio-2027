@@ -57,8 +57,8 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 
 <template>
   <div v-if="!gone" class="gate" :class="{ ready, leaving }">
-    <p class="name">{{ site.name }}</p>
-    <p class="role">{{ site.role }}</p>
+    <p v-letters class="name">{{ site.name }}</p>
+    <p v-letters class="role">{{ site.role }}</p>
 
     <div class="stage">
       <div class="loading" role="progressbar" aria-label="Loading" :aria-valuenow="Math.round(shown * 100)" aria-valuemin="0" aria-valuemax="100">
@@ -68,10 +68,10 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
 
       <div class="enter">
         <button ref="enterButton" class="go" :disabled="!ready" @click="enter(true)">
-          <span>Enter</span>
+          <span v-letters>Enter</span>
         </button>
-        <p class="with">with sound</p>
-        <button class="quiet" :disabled="!ready" @click="enter(false)">Enter without sound</button>
+        <p v-letters class="with">with sound</p>
+        <button class="quiet" :disabled="!ready" @click="enter(false)"><span v-letters>Enter without sound</span></button>
       </div>
     </div>
   </div>

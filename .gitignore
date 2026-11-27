@@ -7,3 +7,4 @@ dist
 .scores.dev.json
 public/api/data/*.json
 public/api/data/lock
+dist-new

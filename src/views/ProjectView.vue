@@ -41,13 +41,13 @@ watchEffect(() => {
     <div class="container layout">
       <aside>
         <div v-for="m in meta" :key="m.label" class="meta">
-          <p class="eyebrow">{{ m.label }}</p>
+          <p v-letters class="eyebrow">{{ m.label }}</p>
           <p v-for="v in m.values" :key="v">{{ v }}</p>
         </div>
       </aside>
 
       <div class="body">
-        <p class="eyebrow">{{ project.category }}</p>
+        <p v-letters class="eyebrow">{{ project.category }}</p>
         <h1 v-letters>{{ project.title }}</h1>
         <ContentBlocks :slug="project.slug" :blocks="project.blocks" />
       </div>
@@ -55,14 +55,14 @@ watchEffect(() => {
 
     <nav class="container pager" aria-label="Projects">
       <RouterLink v-if="prev" :to="`/projects/${prev.slug}`" class="prev">
-        <span class="eyebrow">Previous project</span>
-        <strong>{{ prev.title }}</strong>
+        <span v-letters class="eyebrow">Previous project</span>
+        <strong v-letters>{{ prev.title }}</strong>
       </RouterLink>
       <span v-else></span>
       <RouterLink :to="listPath" class="button all"><span v-letters>All {{ project.category }}</span></RouterLink>
       <RouterLink v-if="next" :to="`/projects/${next.slug}`" class="next">
-        <span class="eyebrow">Next project</span>
-        <strong>{{ next.title }}</strong>
+        <span v-letters class="eyebrow">Next project</span>
+        <strong v-letters>{{ next.title }}</strong>
       </RouterLink>
       <span v-else></span>
     </nav>

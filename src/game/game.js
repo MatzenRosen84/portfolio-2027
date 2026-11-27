@@ -26,8 +26,11 @@ const EXTRA_PLANETS = [
 ]
 const PLANET_SPOTS = [[-270, 40, -310], [330, -60, -170], [110, 130, 390], [-350, -40, 250], [60, -170, -430], [470, 90, 260]]
 const HOLE_SPOTS = [[-90, 80, 250], [170, -40, -330], [-490, 60, -40]]
-const HOLE_RADIUS = 15 // inside this the ship is gone
+const HOLE_RADIUS = 15 // size of the black ball in the middle
+const HOLE_CATCH = 48 // inside this there is no way back: the ship is torn in
 const HOLE_REACH = 180 // where the pull starts
+const FALL_SNATCH = 0.3 // seconds until a caught ship has shrunk to nothing (sound: 'fall' in audio.js)
+const FALL_TIME = 1.1 // ... and until the run ends
 
 const VERT = /* glsl */ `
 uniform float uTime;
@@ -214,6 +217,9 @@ export class Game {
     // click shoots. Touch: the finger is a joystick that starts where it lands,
     // and the guns fire by themselves when a target is in front (see update).
     this.touch = false
+    // automatic fire is for phones and tablets only, never for a computer
+    // that happens to have a touch screen as well
+    this.touchOnly = window.matchMedia('(hover: none) and (pointer: coarse)').matches
     this.stick = null // { id, x, y } where the finger went down
     this.onMove = (e) => {
       if (e.pointerType === 'touch') {
@@ -350,26 +356,45 @@ export class Game {
     return { cfg, r, group, mats, color, label: cfg.label, found: false, scan: 0, spin: rand(0.02, 0.05) }
   }
 
-  // black hole: a black ball that hides what is behind it, and a glowing disc
+  // Black hole: not a ball but a flat whirlpool. A black disc in the middle,
+  // spiral arms of glowing dust around it, all in one tilted plane that
+  // turns. What comes too close is drawn into that plane and round into
+  // the middle (see "caught by a black hole" in update).
   buildHole(spot) {
     const group = new THREE.Group()
     group.position.set(...spot)
-    const core = new THREE.Mesh(new THREE.SphereGeometry(HOLE_RADIUS * 0.8, 32, 20), new THREE.MeshBasicMaterial({ color: 0x000000 }))
-    group.add(core)
-    const disc = new THREE.Group()
-    disc.rotation.set(rand(0.9, 1.4), 0, rand(-0.5, 0.5))
-    for (const [color, inner, outer, count] of [['#fff1dd', 1.05, 1.5, 700], ['#ff9a4a', 1.4, 2.6, 1500], ['#b55cff', 2.3, 4.2, 900]]) {
+    const tilt = new THREE.Group()
+    tilt.rotation.set(rand(0.9, 1.4), 0, rand(-0.5, 0.5))
+    const disc = new THREE.Group() // turns around the plane's own axis
+    const core = new THREE.Mesh(new THREE.CircleGeometry(HOLE_RADIUS, 48), new THREE.MeshBasicMaterial({ color: 0x000000, side: THREE.DoubleSide }))
+    core.rotation.x = -Math.PI / 2
+    disc.add(core)
+    // three arms, wound tighter towards the middle; white hot inside, then
+    // orange, violet at the rim
+    for (const [color, from, to, count] of [['#fff1dd', 0, 0.16, 900], ['#ff9a4a', 0.1, 0.55, 1900], ['#b55cff', 0.45, 1, 1300]]) {
       const p = [], s = []
       for (let i = 0; i < count; i++) {
-        const a = rand(0, Math.PI * 2), d = HOLE_RADIUS * (inner + Math.pow(Math.random(), 1.6) * (outer - inner))
-        p.push(Math.cos(a) * d, rand(-0.5, 0.5), Math.sin(a) * d)
+        const t = from + Math.pow(Math.random(), 1.4) * (to - from)
+        const d = HOLE_RADIUS * (1.02 + t * 3.6)
+        const a = (i % 3) * ((Math.PI * 2) / 3) - t * 5.5 + rand(-1, 1) * (0.12 + t * 0.45)
+        p.push(Math.cos(a) * d, rand(-0.3, 0.3), Math.sin(a) * d)
         s.push(rand(0.35, 0.9))
       }
       this.points(cloud(p, s), this.material(color), disc)
     }
-    group.add(disc, glowSprite(0xff7a2a, HOLE_RADIUS * 9, 0.22))
+    // a thin bright edge around the black middle
+    const edge = [], es = []
+    for (let i = 0; i < 500; i++) {
+      const a = rand(0, Math.PI * 2), d = HOLE_RADIUS * rand(1, 1.06)
+      edge.push(Math.cos(a) * d, rand(-0.1, 0.1), Math.sin(a) * d)
+      es.push(rand(0.3, 0.6))
+    }
+    this.points(cloud(edge, es), this.material('#ffffff'), disc)
+    tilt.add(disc)
+    group.add(tilt, glowSprite(0xff7a2a, HOLE_RADIUS * 9, 0.16))
     this.scene.add(group)
-    return { group, disc, position: group.position }
+    const normal = new THREE.Vector3(0, 1, 0).applyEuler(tilt.rotation)
+    return { group, disc, normal, position: group.position }
   }
 
   buildPools() {
@@ -394,7 +419,7 @@ export class Game {
     })
 
     // enemy fighters: red line ships until their model has arrived
-    this.enemies = Array.from({ length: 4 }, () => {
+    this.enemies = Array.from({ length: 8 }, () => {
       const group = new THREE.Group()
       const body = new THREE.Group()
       body.add(lineShip(0xff5340))
@@ -497,7 +522,8 @@ export class Game {
     if (this.running) {
       for (const e of this.enemies) if (e.alive) targets.push({ pos: e.group.position, kind: 'enemy', text: '' })
       for (const hole of this.holes) if (hole.position.distanceTo(ship) < 380) targets.push({ pos: hole.position, kind: 'hole', text: 'Black hole' })
-      for (const p of this.planets) if (!p.found) targets.push({ pos: p.group.position, kind: 'planet', text: 'Unknown' })
+      // unknown planets get a pointer with their distance, visited ones a pin
+      for (const p of this.planets) targets.push(p.found ? { pos: p.group.position, kind: 'found', text: 'Discovered', pin: true } : { pos: p.group.position, kind: 'planet', text: 'Unknown' })
       const near = this.cells.filter((s) => s.alive).sort((a, b) => a.mesh.position.distanceToSquared(ship) - b.mesh.position.distanceToSquared(ship))
       if (this.shields < SHIELDS) for (const s of near.slice(0, 2)) targets.push({ pos: s.mesh.position, kind: 'cell', text: '' })
     }
@@ -517,11 +543,16 @@ export class Game {
         x *= k
         y *= k
       }
+      if (off && t.pin) {
+        // pins stay on their planet; they are not shown as arrows at the edge
+        m.el.style.display = 'none'
+        return
+      }
       m.el.style.display = ''
       m.el.className = `marker ${t.kind}${off ? ' off' : ''}`
       m.el.style.transform = `translate(${((x + 1) / 2) * w}px, ${((1 - y) / 2) * h}px)`
       m.el.style.setProperty('--turn', `${Math.atan2(-y, x)}rad`)
-      const text = t.text ? `${t.text} · ${Math.round(t.pos.distanceTo(ship) / 10) * 10}` : ''
+      const text = t.pin ? t.text : t.text ? `${t.text} · ${Math.round(t.pos.distanceTo(ship) / 10) * 10}` : ''
       if (text !== m.text) m.label.textContent = m.text = text
     })
   }
@@ -561,15 +592,18 @@ export class Game {
     rock.alive = rock.mesh.visible = true
   }
 
-  reset() {
-    this.ship.position.set(0, 0, 0)
-    this.yaw = this.pitch = 0
-    this.ship.rotation.set(0, 0, 0)
+  // stay: leave the ship where it is, with its heading and speed
+  reset(stay = false) {
+    if (!stay) {
+      this.ship.position.set(0, 0, 0)
+      this.yaw = this.pitch = 0
+      this.ship.rotation.set(0, 0, 0)
+      this.hull.rotation.set(0, 0, 0)
+      this.speed = 30
+    }
     this.ship.visible = true
     this.ship.scale.setScalar(1)
     this.hull.scale.setScalar(1)
-    this.hull.rotation.set(0, 0, 0)
-    this.speed = 30
     this.pull.set(0, 0, 0)
     // asteroid fields: one next to each planet, the rest in open space
     this.fields = Array.from({ length: 8 }, (_, i) => {
@@ -609,8 +643,18 @@ export class Game {
     this.falling = null
   }
 
+  // The ship keeps flying from where it is cruising behind the start screen,
+  // so nothing jumps when the game begins. Only if that spot would be unfair
+  // (next to a black hole, on a planet, or the ship was lost there) does the
+  // run begin in the middle of the map.
   start() {
-    this.reset()
+    const ship = this.ship.position
+    const fair =
+      this.ship.visible &&
+      ship.length() < WORLD * 0.8 &&
+      this.holes.every((hole) => hole.position.distanceTo(ship) > 120) &&
+      this.planets.every((p) => p.group.position.distanceTo(ship) > p.r * 4 + 80)
+    this.reset(fair)
     this.running = true
     this.pointer.set(0, 0)
     this.stick = null
@@ -692,23 +736,26 @@ export class Game {
     const ship = this.ship.position
     this.time += dt
 
-    // caught by a black hole: no more control, the ship spirals in and is gone
+    // Caught by a black hole: no more control. The ship is snatched into the
+    // middle and shrinks to nothing in a fraction of a second; the hole
+    // answers with a burst, and after a short beat the run is over.
     if (this.falling) {
       const f = this.falling
-      f.t = Math.min(1, f.t + dt / 2.2)
-      const k = f.t
-      // a spiral around the hole that tightens and speeds up
-      const radius = f.distance * (1 - k) ** 1.6
-      const at = this.tmp.copy(f.offset).applyAxisAngle(f.axis, k * k * 9).multiplyScalar(radius)
-      ship.copy(f.hole.position).add(at)
-      // nose towards the hole, pulled long and thin, spinning faster and faster
-      this.ship.quaternion.setFromUnitVectors(this.tmp2.set(0, 0, -1), at.multiplyScalar(-1).normalize())
-      this.hull.scale.set(1 - 0.88 * k, 1 - 0.88 * k, 1 + 3.5 * k)
-      this.hull.rotation.z += dt * (3 + 30 * k * k)
-      this.ship.scale.setScalar(1 - 0.75 * k * k)
-      this.shake = 0.15
-      if (Math.random() < 0.5) this.burst(ship, 2, k > 0.5 ? 0xb55cff : 0xff9a4a, 10)
-      if (k >= 1) this.end('hole')
+      f.t += dt
+      const k = Math.min(1, f.t / FALL_SNATCH)
+      ship.lerpVectors(f.from, f.hole.position, k * k)
+      this.ship.scale.setScalar((1 - k) ** 2)
+      this.hull.rotation.z += dt * 14
+      this.shake = 0.2
+      if (k >= 1 && !f.gone) {
+        f.gone = true
+        this.ship.visible = false
+        this.burst(f.hole.position, 160, 0xb55cff, 70)
+        this.burst(f.hole.position, 80, 0xfff1dd, 40)
+        this.shake = 0.7
+        this.on.hit?.()
+      }
+      if (f.t >= FALL_TIME) this.end('hole')
       return
     }
 
@@ -746,20 +793,19 @@ export class Game {
 
     // black holes pull, harder the closer you get
     this.danger = false
+    this.near = 0
     for (const hole of this.holes) {
       const to = this.tmp.copy(hole.position).sub(ship)
       const d = to.length()
       if (d > HOLE_REACH) continue
       this.danger = true
+      this.near = Math.max(this.near, 1 - (d - HOLE_CATCH) / (HOLE_REACH - HOLE_CATCH))
       this.pull.addScaledVector(to.normalize(), Math.min(130, 32000 / (d * d)) * dt)
       this.shake = Math.max(this.shake, 0.12 * (1 - d / HOLE_REACH))
-      if (d < HOLE_RADIUS) {
-        const offset = ship.clone().sub(hole.position)
-        const axis = new THREE.Vector3().crossVectors(offset, this.forward)
-        if (axis.lengthSq() < 0.001) axis.set(0, 1, 0)
-        this.falling = { hole, t: 0, distance: offset.length(), offset: offset.normalize(), axis: axis.normalize() }
+      if (d < HOLE_CATCH) {
+        this.falling = { hole, t: 0, from: ship.clone(), gone: false }
         this.firing = false
-        this.on.sound?.('hit')
+        this.on.sound?.('fall')
         return
       }
     }
@@ -772,7 +818,7 @@ export class Game {
       if (this.firing || this.keys.has('Space')) {
         this.cooldown = 0.14
         this.fire()
-      } else if (this.touch) {
+      } else if (this.touch && this.touchOnly) {
         // touch screens: fire by itself, and straight at the target
         const target = this.targetAhead()
         if (target) {
@@ -859,9 +905,9 @@ export class Game {
 
     // enemy fighters: more of them the longer the run lasts
     this.enemyIn -= dt
-    const allowed = Math.min(this.enemies.length, 1 + Math.floor(this.time / 45))
+    const allowed = Math.min(this.enemies.length, 2 + Math.floor(this.time / 30))
     if (this.enemyIn <= 0 && this.enemies.filter((e) => e.alive).length < allowed) {
-      this.enemyIn = 9
+      this.enemyIn = 6
       const enemy = this.enemies.find((e) => !e.alive)
       // they arrive from ahead, so you see them coming
       enemy.group.position.copy(ship).addScaledVector(this.forward, 320).add(this.tmp.randomDirection().multiplyScalar(140))
@@ -897,7 +943,7 @@ export class Game {
           shot.vel.copy(aim).sub(p).normalize().multiplyScalar(150)
           shot.life = 3
           shot.alive = shot.mesh.visible = true
-          this.on.sound?.('laser')
+          this.on.sound?.('enemy')
         }
       }
       if (hitBy(p, 6.5)) {
@@ -942,7 +988,7 @@ export class Game {
           for (const m of planet.mats) m.uniforms.uScan.value = 0
           this.score += 500 * this.multiplier
           this.burst(ship, 40, 0x6fe6ff, 30)
-          this.on.sound?.('pickup')
+          this.on.sound?.('found')
           this.on.message?.(`New planet found: ${planet.label}`)
           this.hud()
           if (this.planets.every((p) => p.found)) return this.end('complete')
@@ -998,10 +1044,11 @@ export class Game {
     this.danger = this.edge = false
     if (reason === 'complete') {
       this.score += 1000 + this.shields * 300
+      this.on.sound?.('win')
     } else {
       this.ship.visible = false
       if (reason === 'destroyed') this.burst(this.ship.position, 200, 0xdfe8ff, 60)
-      this.on.sound?.('boom')
+      if (reason === 'destroyed') this.on.sound?.('lost')
     }
     this.hud()
     this.on.over?.({
@@ -1023,9 +1070,11 @@ export class Game {
 
     if (this.running) {
       this.update(dt)
+      // engine, black hole and scan are heard for as long as they last
+      this.on.state?.(this.running ? { speed: this.speed, boost: this.boost, near: this.falling ? 1 : this.near || 0, scan: this.scanning ? this.scanning.scan : null } : null)
     } else {
       // between games the ship cruises in a wide circle
-      this.yaw += dt * 0.12
+      this.yaw += dt * 0.2 // a circle that keeps clear of the black holes
       this.pitch *= 1 - Math.min(1, dt)
       this.ship.rotation.set(this.pitch, this.yaw, 0)
       this.forward.set(0, 0, -1).applyQuaternion(this.ship.quaternion)
@@ -1062,7 +1111,8 @@ export class Game {
     const j = this.shake * 2
     this.camTarget.set(rand(-j, j), 3.6 + rand(-j, j), 17 + (this.speed - 62) * 0.05).applyQuaternion(this.ship.quaternion).add(this.ship.position)
     if (this.falling) {
-      this.camera.lookAt(this.ship.position)
+      // the camera stays where it is and watches the hole take the ship
+      this.camera.lookAt(this.falling.hole.position)
     } else {
       this.camera.position.lerp(this.camTarget, 1 - Math.exp(-dt * 7))
       this.camera.lookAt(this.tmp.copy(this.ship.position).addScaledVector(this.forward, 40))

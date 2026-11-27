@@ -44,6 +44,11 @@ function devScores() {
   }
 }
 
+// "npm run check" compiles the code into a throw-away folder without copying
+// the 1 GB of content, and leaves dist alone (it may be mid-upload).
+const checkOnly = process.env.CHECK_ONLY === '1'
+
 export default defineConfig({
   plugins: [vue(), devScores()],
+  build: checkOnly ? { outDir: 'node_modules/.check', copyPublicDir: false } : {},
 })
