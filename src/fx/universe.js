@@ -159,8 +159,10 @@ vec2 cover(vec2 g) {
 }
 
 void main() {
-  // every block leaves a little later than the one before
-  float t = clamp(uMorph * 1.7 - aSeed * 0.7, 0.0, 1.0);
+  // Every block leaves a little later than the one before, in one long
+  // stream. Until its turn it does not exist: the planet stays as it is.
+  float t = clamp(uMorph * 2.3 - aSeed * 1.3, 0.0, 1.0);
+  float born = smoothstep(0.0, 0.12, t);
   t = t * t * (3.0 - 2.0 * t);
 
   // start: a turning ball where the moon / planet is
@@ -187,7 +189,10 @@ void main() {
   // fly in an arc
   vec2 p = mix(from, to, t);
   vec2 way = to - from;
-  p += normalize(vec2(-way.y, way.x) + 0.00001) * sin(t * 3.14159) * (aSeed - 0.5) * 0.5;
+  float mid = sin(t * 3.14159);
+  p += normalize(vec2(-way.y, way.x) + 0.00001) * mid * (aSeed - 0.5) * 0.5;
+  // and wavers on the way, like something carried by a current
+  p += vec2(sin(uTime * 1.9 + aSeed * 50.0) / uAspect, cos(uTime * 1.6 + aSeed * 31.0)) * mid * 0.018;
 
   // The cursor is a small black hole for the image. Blocks keep their size.
   // uWake is the cursor a moment ago: what it let go of settles slowly.
@@ -217,8 +222,8 @@ void main() {
   moved.x /= uAspect;
   p += moved;
 
-  gl_Position = vec4(p, 0.0, 1.0);
-  gl_PointSize = mix(uPx * 0.5, uPx, t);
+  gl_Position = born > 0.0 ? vec4(p, 0.0, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
+  gl_PointSize = mix(uPx * 0.35, uPx, t) * born;
   float f = pull * 0.5 + wake * 0.15; // only used for the colour fringe from here on
   vUv = cover(aGrid);
   vT = t;
@@ -953,7 +958,7 @@ export class Universe {
       u.uAlpha.value = Math.max(0, u.uAlpha.value - dt / 0.5)
       if (u.uAlpha.value <= 0) return this.disposeImage()
     } else {
-      image.morph = Math.min(1, image.morph + dt / (this.reduced ? 0.1 : 2.2))
+      image.morph = Math.min(1, image.morph + dt / (this.reduced ? 0.1 : 2.6))
       const r = image.el.getBoundingClientRect()
       u.uRect.value.set(((r.left + r.width / 2) / w) * 2 - 1, 1 - ((r.top + r.height / 2) / h) * 2, r.width / w, r.height / h)
       u.uPx.value = (r.width / image.cols) * this.pixelRatio * 1.02
@@ -1051,9 +1056,10 @@ export class Universe {
       mu.uSizeMul.value = scale * moon.planet.k
       mu.uHover.value = moon.hover
       if (moon.texReady) mu.uTexMix.value = Math.min(0.85, mu.uTexMix.value + dt)
-      // the moon dissolves while its particles form the header image
+      // the moon thins out as its particles leave for the header image
+      // (the last one is on its way at morph 0.57, see IMAGE_VERT)
       let alphaTarget = moon.inYear
-      if (source === moon) alphaTarget = 1 - Math.min(1, this.image.morph * 3)
+      if (source === moon) alphaTarget = 1 - Math.min(1, Math.max(0, (this.image.morph - 0.1) / 0.5))
       mu.uAlpha.value += (alphaTarget - mu.uAlpha.value) * ease(6)
     }
     for (const ring of this.rings) {

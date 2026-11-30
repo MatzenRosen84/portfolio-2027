@@ -10,6 +10,10 @@ import { projectAsset } from '../content'
 import { diveInto } from '../fx/dive'
 import { stage, yearOf } from '../fx/stage'
 
+// label on the timeline: the client, or for older projects the part of the
+// title before the dash, or the title itself
+const shortName = (p) => p.client || (p.title.includes(' – ') ? p.title.split(' – ')[0] : p.title)
+
 const site = inject('site')
 const projects = inject('projects')
 const route = useRoute()
@@ -95,6 +99,7 @@ onBeforeUnmount(leave)
                 @blur="leave"
               >
                 <img :src="projectAsset(p.slug, p.tile)" alt="" loading="lazy" decoding="async" />
+                <span class="who" aria-hidden="true">{{ shortName(p) }}</span>
               </a>
             </div>
             <i></i>
@@ -257,13 +262,40 @@ h1 {
   height: 25px;
   border: 1px solid rgba(255, 255, 255, 0.2);
   border-radius: 4px;
-  overflow: hidden;
   background: rgba(255, 255, 255, 0.05);
   opacity: 0.8;
   transform-origin: 50% 100%;
   transition: transform 0.35s cubic-bezier(0.3, 1.7, 0.5, 1), border-color 0.2s, opacity 0.2s, box-shadow 0.2s;
 }
+/* client (or short name) of the project, slanted upwards from its tile so
+   neighbours do not run into each other */
+.who {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 5px);
+  max-width: 84px;
+  overflow: hidden;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--muted);
+  transform: rotate(-52deg);
+  transform-origin: 0 100%;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+/* the blown-up tile shows the full card instead */
+.tiles a.active .who,
+.tiles a:hover .who,
+.tiles a:focus-visible .who {
+  opacity: 0;
+}
 .tiles img {
+  border-radius: 3px;
   display: block;
   width: 100%;
   height: 100%;

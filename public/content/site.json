@@ -107,19 +107,27 @@
       },
       {
         "title": "Front End / Game Development",
-        "items": ["Unity 3D", "Touchdesigner", "Ionic", "HTML5", "Vue.js", "Angular", "Android", "iOS", "C++", "C#", "Java"]
+        "items": ["Unity 3D", "Unreal Engine", "Touchdesigner", "WebGL", "Three.js", "GLSL Shaders", "HTML5", "Vue.js", "Mobile Apps (iOS / Android)", "C++", "C#", "Python"]
       },
       {
-        "title": "Back End Development / IoT",
-        "items": ["Arduino", "Raspberry Pi", "Protopixel", "DMX", "Electronics", "Fritzing", "Craft CMS", "PHP", "WordPress", "NodeJS", "SocketIO"]
+        "title": "Hardware / IoT",
+        "items": ["ESP32", "Raspberry Pi", "Electronics", "Hardware Programming", "ToF Sensors", "RFID", "DMX"]
+      },
+      {
+        "title": "Back End Development",
+        "items": ["NodeJS", "SocketIO", "PHP", "Craft CMS"]
+      },
+      {
+        "title": "Technical Direction / Project Management",
+        "items": ["Technical Direction", "Technical Concepts", "Feasibility Studies", "Team Management", "Product Ownership", "Cost Estimates", "Scrum"]
       },
       {
         "title": "Fields",
-        "items": ["Digital Installations", "AI Architect", "AR", "VR", "XR", "Internet of Things", "UX Design", "UX Research", "Information Architecture", "Scrum", "Product Owner"]
+        "items": ["Immersive Experiences", "Digital Installations", "Museum Installations", "Showrooms", "Trade Shows", "AR", "VR", "XR", "Internet of Things", "UX Design", "UX Research", "Information Architecture"]
       },
       {
         "title": "Tools",
-        "items": ["Claude", "Git", "SVN", "Premiere Pro", "Cinema 4D", "Maya", "Photoshop", "Illustrator"]
+        "items": ["Git", "Figma", "Blender", "Cinema 4D", "Premiere Pro", "Photoshop", "Illustrator"]
       }
     ],
 
@@ -130,7 +138,7 @@
     ],
 
     "awards": [
-      { "name": "FWA", "detail": "4 x Site of the Day" },
+      { "name": "FWA", "detail": "6 x Site of the Day" },
       { "name": "ISPO Award", "detail": "1 x Gold" },
       { "name": "AIMIA Award", "detail": "Winner – Australia 2015" },
       { "name": "ADC", "detail": "2 x Silver, 2 x Bronze" },

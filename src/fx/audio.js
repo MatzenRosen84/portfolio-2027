@@ -1,22 +1,32 @@
-// All sound of the site: the music file, plus synthesised effects on top of
-// it (Web Audio, no further files). The music is in C major, so every tone
-// played here comes from its pentatonic scale (C D E G A) and cannot clash.
+// All sound of the site: two music files, one for the site and one for the
+// game, which fade into each other (setMode), plus synthesised effects on
+// top (Web Audio, no further files). Every tone played here comes from the
+// minor pentatonic scale of the track that is playing, so it cannot clash.
 //
 // Nothing sounds before start() is called, and browsers only allow that
 // from a click, tap or key press (see sound.js).
 import { Ambient } from './ambient'
 
-const MUSIC_URL = `${import.meta.env.BASE_URL}content/sound/music/ambient.mp3`
+const MUSIC = `${import.meta.env.BASE_URL}content/sound/music/`
+// file and key note of each track. The site track is in G minor, the game
+// track in C minor. A new track in another key needs its key note here.
+const TRACKS = {
+  site: { file: 'ambient.mp3', key: 98 }, // G2
+  game: { file: 'game.mp3', key: 130.81 }, // C3
+}
 const MUSIC_LEVEL = 0.45
 const EFFECT_LEVEL = 0.9
+const CROSSFADE = 1.1 // time constant in seconds; the fade is through after about three of them
 
-const PENTA = [0, 3, 5, 7, 10] // A C D E G
-// step 0 = A2, 5 = A3, 10 = A4, 15 = A5 ...
-export const freq = (step) => 110 * 2 ** ((PENTA[((step % 5) + 5) % 5] + 12 * Math.floor(step / 5)) / 12)
+const PENTA = [0, 3, 5, 7, 10] // minor pentatonic: 1, b3, 4, 5, b7
+let key = TRACKS.site.key
+// step 0 = the key note, 5 = an octave above it, 10 = two octaves ...
+export const freq = (step) => key * 2 ** ((PENTA[((step % 5) + 5) % 5] + 12 * Math.floor(step / 5)) / 12)
 
 let ctx, master, dry, wet, noiseBuffer
-let music // <audio> element with the track
-let drone // generated stand-in if the track cannot be loaded
+const tracks = {} // name -> { el, level, failed, rest }
+let mode = 'site'
+let drone // generated stand-in if the site track cannot be loaded
 let on = false
 let sleep
 
@@ -53,19 +63,64 @@ function build() {
   const data = noiseBuffer.getChannelData(0)
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
 
-  music = new Audio()
-  music.loop = true
-  music.preload = 'auto'
-  music.addEventListener('error', () => {
-    // no track: fall back to the generated drone
-    drone ||= new Ambient()
-    if (on) drone.start()
-  })
-  music.src = MUSIC_URL
+  track('site')
+}
+
+// the <audio> element of a track with its own volume, made on first use
+function track(name) {
+  if (tracks[name]) return tracks[name]
+  const el = new Audio()
+  el.loop = true
+  el.preload = 'auto'
   const level = ctx.createGain()
-  level.gain.value = MUSIC_LEVEL
-  ctx.createMediaElementSource(music).connect(level)
+  level.gain.value = 0
+  ctx.createMediaElementSource(el).connect(level)
   level.connect(master)
+  const t = (tracks[name] = { el, level, failed: false })
+  el.addEventListener('error', () => {
+    t.failed = true
+    if (name === 'site') {
+      // no track at all: fall back to the generated drone
+      drone ||= new Ambient()
+      if (on) drone.start()
+    } else if (mode === name) {
+      mix() // no game track: the site track simply stays
+    }
+  })
+  el.src = MUSIC + TRACKS[name].file
+  return t
+}
+
+// bring the track of the current mode up and the other one down
+function mix() {
+  if (!ctx) return
+  const wanted = mode !== 'site' && track(mode).failed ? 'site' : mode
+  const t = ctx.currentTime
+  for (const name of Object.keys(tracks)) {
+    const { el, level } = tracks[name]
+    const up = name === wanted
+    level.gain.cancelScheduledValues(t)
+    level.gain.setTargetAtTime(up ? MUSIC_LEVEL : 0, t, CROSSFADE)
+    clearTimeout(tracks[name].rest)
+    if (up) {
+      if (on) el.play().catch(() => {})
+    } else {
+      // once it can no longer be heard it stops, and picks up there next time
+      tracks[name].rest = setTimeout(() => el.pause(), CROSSFADE * 4000)
+    }
+  }
+}
+
+// 'site' or 'game': which music plays and which key the effects are in
+export function setMode(name) {
+  if (name === mode) return
+  mode = name
+  key = TRACKS[name].key
+  planet(-1)
+  if (ctx) {
+    track(name)
+    mix()
+  }
 }
 
 export function start() {
@@ -73,7 +128,8 @@ export function start() {
   on = true
   clearTimeout(sleep)
   ctx.resume()
-  music.play().catch(() => {})
+  track(mode)
+  mix()
   drone?.start()
   const t = ctx.currentTime
   master.gain.cancelScheduledValues(t)
@@ -90,7 +146,7 @@ export function stop() {
   master.gain.cancelScheduledValues(t)
   master.gain.setTargetAtTime(0, t, 0.3)
   sleep = setTimeout(() => {
-    music.pause()
+    for (const t of Object.values(tracks)) t.el.pause()
     ctx.suspend()
   }, 1500)
 }
@@ -163,109 +219,101 @@ function noise(o) {
 
 // --------------------------------------------------------------- the site
 
-// hovering links and buttons: a tiny high note, a different one each time
-let turn = 0
-export function tick() {
-  tone({ from: freq(20 + [0, 2, 1, 3, 4][turn++ % 5]), time: 0.09, gain: 0.022, send: 0.5 })
-}
-
-// pressing one: a soft pluck, C with its fifth
-export function click() {
-  tone({ type: 'triangle', from: freq(11), time: 0.2, gain: 0.07, send: 0.3 })
-  tone({ type: 'sine', from: freq(14), time: 0.28, gain: 0.04, send: 0.4, at: 0.02 })
-  noise({ time: 0.03, gain: 0.03, filter: { type: 'highpass', from: 4000 } })
-}
-
-// moons and thumbnails: a plucked note per project
-export function pluck(step) {
-  const f = freq(step)
-  tone({ type: 'triangle', from: f, time: 0.7, gain: 0.06, send: 0.6, filter: { from: 3200, to: 500 } })
-  tone({ from: f * 2, time: 0.35, gain: 0.02, send: 0.6 })
-}
-
-// A planet under the cursor holds a soft chord for as long as it is hovered.
-// Each planet has its own root; the cursor's height opens the sound, its
-// left-right position moves it between the speakers.
-const ROOTS = [6, 8, 9, 7, 5, 11] // C4 E4 G4 D4 A3 C5
-let pad = null
-let mx = 0.5
+let mx = 0.5 // cursor position, 0..1 from the top left
 let my = 0.5
-const brightness = () => 450 + (1 - my) * 2600
 
-export function planet(index) {
-  if (!ctx) return
-  const t = ctx.currentTime
-  if (pad) {
-    pad.amp.gain.cancelScheduledValues(t)
-    pad.amp.gain.setTargetAtTime(0, t, 0.3)
-    pad.oscs.forEach((o) => o.stop(t + 2))
-    pad = null
-  }
-  if (index < 0 || !live()) return
-  const root = freq(ROOTS[index % ROOTS.length])
-  const filter = ctx.createBiquadFilter()
-  filter.type = 'lowpass'
-  filter.Q.value = 2
-  filter.frequency.value = brightness()
-  const amp = ctx.createGain()
-  amp.gain.value = 0
-  amp.gain.setTargetAtTime(0.05, t, 0.3)
-  filter.connect(amp)
-  const panner = ctx.createStereoPanner?.()
-  if (panner) {
-    panner.pan.value = (mx - 0.5) * 1.4
-    amp.connect(panner)
-  }
-  const end = panner || amp
-  end.connect(dry)
-  const share = ctx.createGain()
-  share.gain.value = 0.7
-  end.connect(share)
-  share.connect(wet)
-
-  const oscs = []
-  // root, an octave below, the fifth, the octave above
-  for (const [ratio, level] of [[0.5, 0.6], [1, 1], [1.5, 0.5], [2, 0.3]]) {
-    for (const cents of [-7, 7]) {
-      const osc = ctx.createOscillator()
-      osc.type = ratio < 1 ? 'triangle' : 'sawtooth'
-      osc.frequency.value = root * ratio
-      osc.detune.value = cents
-      const g = ctx.createGain()
-      g.gain.value = level * 0.5
-      osc.connect(g)
-      g.connect(filter)
-      osc.start(t)
-      oscs.push(osc)
+// One soft piano note. Every partial is two strings a few cents apart, so
+// the note shimmers a little; the overtones sit slightly sharp, as on real
+// strings, and die away sooner the higher they are. Low notes ring longer
+// than high ones, and no two notes are struck exactly alike.
+// level 1 is a gentle mezzo-piano; pan -1..1.
+function piano(f, { at = 0, level = 1, pan = 0, length = 2.6 } = {}) {
+  const bright = 0.6 + (1 - my) * 0.8 // cursor further up: a little more open
+  const touch = level * (0.85 + Math.random() * 0.3)
+  const ring = length * Math.min(1.5, Math.max(0.6, (330 / f) ** 0.35))
+  const parts = [[1, 0.03, 1], [2.003, 0.01 * bright, 0.55], [3.01, 0.0045 * bright, 0.36], [4.03, 0.002 * bright, 0.24], [5.06, 0.001 * bright, 0.15]]
+  for (const [ratio, gain, lasts] of parts) {
+    if (f * ratio > 6000) continue
+    for (const detune of [-3.5, 3.5]) {
+      tone({ from: f * ratio, time: ring * lasts, gain: gain * touch, attack: 0.012, at, pan, detune, send: 0.9 })
     }
   }
-  pad = { amp, filter, panner, oscs }
-  // and a small bell on top as the cursor arrives
-  tone({ from: root * 4, time: 0.9, gain: 0.025, send: 0.8 })
+  // the hammer: a short dull thud, hardly there
+  noise({ time: 0.05, gain: 0.006 * touch, attack: 0.004, at, pan, filter: { from: 900 }, send: 0.5 })
 }
 
-// cursor position, 0..1 from the top left
+// pressing a link or button: a single quiet piano note
+export function click() {
+  piano(freq(10), { level: 0.45, length: 1.6 })
+}
+
+// Hovering anything that can be pressed (links, buttons, moons, timeline
+// thumbnails): no note, just a short breath of air passing by on the side
+// the cursor is on. The index shifts it a little higher or lower, so moving
+// along a row is not the same sound over and over.
+let lastBrush = 0
+export function brush(index = 0) {
+  const now = performance.now()
+  if (now - lastBrush < 70) return // sweeping across a row: not a rattle
+  lastBrush = now
+  const centre = 900 * 2 ** ((index % 7) / 7)
+  noise({
+    time: 0.32,
+    gain: 0.035,
+    attack: 0.12,
+    pan: (mx - 0.5) * 1.4,
+    filter: { type: 'bandpass', from: centre, to: centre * 2.4, q: 0.9 },
+    send: 0.6,
+  })
+}
+
+// A planet under the cursor: one calm piano chord of three notes, struck
+// almost together and left to ring. Each planet has its own root note; the
+// voicing changes from visit to visit.
+const ROOTS = [5, 6, 8, 7, 9, 10] // key note, b3, 5, 4, b7, octave
+// scale steps above the root: bass, middle, top
+const VOICINGS = [
+  [-5, 0, 3],
+  [-5, 2, 5],
+  [-10, 0, 2],
+  [-5, 0, 7],
+]
+let lastPlanet = -1
+let lastChord = 0
+let visits = 0
+
+export function planet(index) {
+  if (index < 0) {
+    lastPlanet = -1
+    return
+  }
+  if (!live()) return
+  // not again for the same planet right away (the cursor wobbling on its edge)
+  const now = performance.now()
+  if (index === lastPlanet && now - lastChord < 1500) return
+  lastPlanet = index
+  lastChord = now
+  const step = ROOTS[index % ROOTS.length]
+  const pan = (mx - 0.5) * 1.2
+  VOICINGS[(index + visits++) % VOICINGS.length].forEach((offset, i) => {
+    piano(freq(step + offset), { at: i * 0.035, level: i === 0 ? 0.85 : 0.65, pan, length: 3.6 })
+  })
+}
+
 export function mouse(x, y) {
   mx = x
   my = y
-  if (!pad) return
-  const t = ctx.currentTime
-  pad.filter.frequency.setTargetAtTime(brightness(), t, 0.08)
-  pad.panner?.pan.setTargetAtTime((x - 0.5) * 1.4, t, 0.1)
 }
 
-// camera moves: 'planet' (to a page), 'dive' (into a project), 'back' (to the overview)
+// Camera moves: 'planet' (to a page), 'dive' (into a project), 'back' (to
+// the overview). Air only, no pitched sweeps: those belong to the game.
 export function swoosh(kind) {
   if (kind === 'dive') {
-    noise({ time: 1.2, gain: 0.16, attack: 0.5, filter: { type: 'bandpass', from: 220, to: 5200, q: 1.4 }, send: 0.5 })
-    tone({ from: 55, to: 220, time: 1.1, gain: 0.12, attack: 0.6 })
-    tone({ type: 'triangle', from: freq(10), to: freq(20), time: 1.1, gain: 0.03, attack: 0.7, send: 0.8 })
+    noise({ time: 1.1, gain: 0.06, attack: 0.5, filter: { type: 'bandpass', from: 350, to: 2400, q: 0.8 }, send: 0.8 })
   } else if (kind === 'back') {
-    noise({ time: 0.8, gain: 0.1, attack: 0.1, filter: { type: 'bandpass', from: 2600, to: 240, q: 1.2 }, send: 0.5 })
-    tone({ from: 165, to: 55, time: 0.7, gain: 0.07, attack: 0.1 })
+    noise({ time: 0.9, gain: 0.05, attack: 0.15, filter: { type: 'bandpass', from: 1800, to: 300, q: 0.8 }, send: 0.8 })
   } else {
-    noise({ time: 0.9, gain: 0.11, attack: 0.35, filter: { type: 'bandpass', from: 320, to: 2600, q: 1.2 }, send: 0.5 })
-    tone({ from: 82.4, to: 165, time: 0.8, gain: 0.07, attack: 0.4 })
+    noise({ time: 0.9, gain: 0.05, attack: 0.35, filter: { type: 'bandpass', from: 320, to: 1900, q: 0.8 }, send: 0.8 })
   }
 }
 
@@ -298,12 +346,12 @@ const GAME = {
   },
   // repair cell
   pickup() {
-    ;[11, 13, 16].forEach((step, i) => tone({ type: 'triangle', from: freq(step), time: 0.25, gain: 0.06, at: i * 0.06, send: 0.5 }))
+    ;[10, 13, 15].forEach((step, i) => tone({ type: 'triangle', from: freq(step), time: 0.25, gain: 0.06, at: i * 0.06, send: 0.5 }))
   },
   // planet discovered: the chord opens upwards
   found() {
-    ;[6, 8, 9, 11, 13, 14].forEach((step, i) => tone({ type: 'triangle', from: freq(step), time: 1.4, gain: 0.055, at: i * 0.09, send: 0.9, filter: { from: 4000, to: 900 } }))
-    tone({ type: 'sawtooth', from: freq(1), time: 2, gain: 0.05, attack: 0.5, filter: { from: 300, to: 900 }, send: 0.6 })
+    ;[5, 8, 10, 11, 13, 15].forEach((step, i) => tone({ type: 'triangle', from: freq(step), time: 1.4, gain: 0.055, at: i * 0.09, send: 0.9, filter: { from: 4000, to: 900 } }))
+    tone({ type: 'sawtooth', from: freq(0), time: 2, gain: 0.05, attack: 0.5, filter: { from: 300, to: 900 }, send: 0.6 })
   },
   // Snatched by a black hole: a short hard suck (0.3 s, FALL_SNATCH in
   // game.js), then the hole closes with a heavy blow that rolls on for seconds.
@@ -319,24 +367,28 @@ const GAME = {
     noise({ time: 0.5, gain: 0.5, at, filter: { from: 5000, to: 200 }, send: 0.6 })
     noise({ time: 3, gain: 0.3, at, filter: { from: 600, to: 40 }, send: 0.8 })
     // a dark fifth left hanging in the room
-    tone({ type: 'triangle', from: freq(-4), time: 3.5, gain: 0.1, at: at + 0.05, attack: 0.3, send: 1 })
-    tone({ type: 'triangle', from: freq(-1), time: 3.5, gain: 0.07, at: at + 0.05, attack: 0.3, send: 1 })
+    tone({ type: 'triangle', from: freq(-5), time: 3.5, gain: 0.1, at: at + 0.05, attack: 0.3, send: 1 })
+    tone({ type: 'triangle', from: freq(-2), time: 3.5, gain: 0.07, at: at + 0.05, attack: 0.3, send: 1 })
   },
   // own ship destroyed
   lost() {
     GAME.boom()
     noise({ time: 1.6, gain: 0.25, at: 0.1, filter: { from: 1500, to: 60 }, send: 0.7 })
-    ;[14, 13, 11, 9, 6].forEach((step, i) => tone({ type: 'triangle', from: freq(step), time: 0.7, gain: 0.04, at: 0.2 + i * 0.16, send: 0.8 }))
+    ;[15, 13, 11, 10, 5].forEach((step, i) => tone({ type: 'triangle', from: freq(step), time: 0.7, gain: 0.04, at: 0.2 + i * 0.16, send: 0.8 }))
   },
   // all planets found
   win() {
-    ;[6, 7, 8, 9, 11, 13, 14, 16].forEach((step, i) => tone({ type: 'triangle', from: freq(step), time: 1.6, gain: 0.05, at: i * 0.11, send: 0.9 }))
+    ;[5, 6, 8, 10, 11, 13, 15, 20].forEach((step, i) => tone({ type: 'triangle', from: freq(step), time: 1.6, gain: 0.05, at: i * 0.11, send: 0.9 }))
   },
-  // Start pressed: the dark layer is drawn into the button
+  // Start pressed: the dark layer is drawn into the button (0.65 s) and
+  // bursts out of it again as stars
   start() {
-    noise({ time: 0.95, gain: 0.16, attack: 0.7, filter: { type: 'bandpass', from: 4500, to: 160, q: 1.5 }, send: 0.4 })
-    tone({ from: 440, to: 55, time: 0.95, gain: 0.1, attack: 0.6 })
-    tone({ from: 55, to: 30, time: 0.6, gain: 0.3, at: 0.9 })
+    noise({ time: 0.65, gain: 0.16, attack: 0.5, filter: { type: 'bandpass', from: 4500, to: 160, q: 1.5 }, send: 0.4 })
+    tone({ from: 440, to: 55, time: 0.65, gain: 0.1, attack: 0.45 })
+    const at = 0.62
+    tone({ from: 65.4, to: 30, time: 0.7, gain: 0.35, at })
+    noise({ time: 1.1, gain: 0.12, at, filter: { type: 'highpass', from: 2500, to: 7000 }, send: 0.9 })
+    ;[10, 13, 15, 18, 20].forEach((step, i) => tone({ from: freq(step), time: 1.2, gain: 0.03, at: at + i * 0.05, send: 1 }))
   },
 }
 

@@ -5,6 +5,7 @@ import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref } from 'vue
 import { loadScores, saveScore } from '../game/scores'
 import { gameSound, playSound } from '../game/sfx'
 import { sound } from '../fx/sound'
+import { reveal } from '../fx/reveal'
 
 const site = inject('site')
 
@@ -27,6 +28,8 @@ const panel = ref(null)
 const bottom = ref(null)
 const sucking = ref(false)
 const veil = ref(null)
+const veilOn = ref(false)
+const card = ref(null)
 const layer = ref(null)
 const state = ref('intro') // intro | loading | playing | over
 const hud = ref({ score: 0, shields: 5, multiplier: 1, found: 0, planets: 6, edge: false, danger: false, scan: null })
@@ -89,6 +92,12 @@ onMounted(async () => {
           rank.value = null
           error.value = ''
           state.value = 'over'
+          // the score builds up line by line, the leaderboard step by step
+          nextTick(() => {
+            reveal(card.value, 'in')
+            reveal(panel.value, 'in')
+            reveal(bottom.value, 'in')
+          })
         },
       },
     })
@@ -107,12 +116,17 @@ onBeforeUnmount(() => {
 })
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-const SUCK = 950 // ms
-const SHADE = 'rgba(0, 0, 0, 0.72)' // the dark layer, also ".shade" below
+const SUCK = 650 // ms until the dark layer has gone into the button
+const BURST = 1000 // ms the stars then take to spread out
+const SHADE = [0, 0, 0, 0.72] // the dark layer, also ".shade" below
+const STARS = [[255, 255, 255], [157, 184, 255], [255, 178, 122], [255, 102, 0], [111, 230, 255]]
 
-// The dark layer breaks into blocks, like the header images, and the blocks
-// are drawn into the point (x, y) on spiral paths, the near ones first.
-function suckVeil(canvas, x, y) {
+// The dark layer breaks into blocks, like the header images. The blocks are
+// drawn into the point (x, y) on spiral paths, the near ones first, and take
+// on colour on the way. Then they burst out of that point again as stars and
+// spread into space. Resolves when the layer is in; done() is called when the
+// last star has gone.
+function suckVeil(canvas, x, y, done) {
   const w = window.innerWidth, h = window.innerHeight
   const dpr = Math.min(window.devicePixelRatio || 1, 2)
   canvas.width = w * dpr
@@ -130,27 +144,73 @@ function suckVeil(canvas, x, y) {
         angle: Math.atan2(cy - y, cx - x),
         delay: (dist / far) * 0.3 + Math.random() * 0.15,
         turn: (1.2 + Math.random() * 1.8) * (Math.random() < 0.85 ? 1 : -1),
+        color: STARS[Math.floor(Math.random() * STARS.length)].join(','),
+        // as a star: its own direction, reach, size and moment
+        out: Math.random() * Math.PI * 2,
+        reach: far * (0.25 + Math.random() * 1.1),
+        size: 1.2 + Math.random() ** 3 * 4,
+        wait: Math.random() * 0.25,
       })
     }
   }
-  return new Promise((done) => {
+  return new Promise((collapsed) => {
     const begin = performance.now()
+    let handed = false
     const frame = (now) => {
-      const t = Math.min(1, (now - begin) / SUCK)
+      const ms = now - begin
       ctx.clearRect(0, 0, w, h)
-      ctx.fillStyle = SHADE
-      const gap = 1 - 0.14 * Math.min(1, t * 8) // the grid shows first
-      for (const b of blocks) {
-        const k = Math.min(1, Math.max(0, (t - b.delay) / 0.55))
-        if (k >= 1) continue
-        const e = k * k * k // slow at first, then torn in
-        const r = b.dist * (1 - e)
-        const a = b.angle + e * b.turn
-        const size = cell * gap * (1 - 0.8 * e)
-        ctx.fillRect(x + Math.cos(a) * r - size / 2, y + Math.sin(a) * r - size / 2, size, size)
+      if (ms < SUCK) {
+        const t = ms / SUCK
+        const gap = 1 - 0.14 * Math.min(1, t * 8) // the grid shows first
+        for (const b of blocks) {
+          const k = Math.min(1, Math.max(0, (t - b.delay) / 0.55))
+          if (k >= 1) continue
+          const e = k * k * k // slow at first, then torn in
+          const r = b.dist * (1 - e)
+          const a = b.angle + e * b.turn
+          const size = cell * gap * (1 - 0.8 * e)
+          const px = x + Math.cos(a) * r - size / 2
+          const py = y + Math.sin(a) * r - size / 2
+          ctx.fillStyle = `rgba(${SHADE[0]},${SHADE[1]},${SHADE[2]},${SHADE[3] * (1 - e)})`
+          ctx.fillRect(px, py, size, size)
+          if (e > 0.02) {
+            // the faster it falls, the more it glows
+            ctx.fillStyle = `rgba(${b.color},${Math.min(1, e * 1.4)})`
+            ctx.fillRect(px + size * 0.2, py + size * 0.2, size * 0.6, size * 0.6)
+          }
+        }
+      } else {
+        if (!handed) {
+          handed = true
+          collapsed()
+        }
+        const t = Math.min(1, (ms - SUCK) / BURST)
+        ctx.globalCompositeOperation = 'lighter'
+        // a short flash where everything went in
+        if (t < 0.35) {
+          const glow = ctx.createRadialGradient(x, y, 0, x, y, 160)
+          glow.addColorStop(0, `rgba(255,220,190,${0.9 * (1 - t / 0.35)})`)
+          glow.addColorStop(1, 'rgba(255,102,0,0)')
+          ctx.fillStyle = glow
+          ctx.fillRect(x - 160, y - 160, 320, 320)
+        }
+        for (const b of blocks) {
+          const k = Math.min(1, Math.max(0, (t - b.wait) / (1 - b.wait)))
+          if (k <= 0 || k >= 1) continue
+          const e = 1 - (1 - k) ** 3 // thrown out fast, then drifting
+          const r = b.reach * e
+          const size = b.size * (1 - 0.6 * k)
+          ctx.fillStyle = `rgba(${b.color},${(1 - k) ** 1.5})`
+          ctx.fillRect(x + Math.cos(b.out) * r - size / 2, y + Math.sin(b.out) * r - size / 2, size, size)
+        }
+        ctx.globalCompositeOperation = 'source-over'
+        if (t >= 1) return done()
       }
-      if (t < 1 && canvas.isConnected) requestAnimationFrame(frame)
-      else done()
+      if (canvas.isConnected) requestAnimationFrame(frame)
+      else {
+        if (!handed) collapsed()
+        done()
+      }
     }
     requestAnimationFrame(frame)
   })
@@ -165,15 +225,20 @@ async function start(event) {
   if (state.value === 'intro') state.value = 'loading'
   await models
   if (!reduced && section.value) {
-    // The text and the leaderboard fly past the viewer like the gate at the
-    // very beginning. The dark layer alone is drawn into the pressed button.
+    // The dark layer is drawn into the pressed button.
     const rect = button?.getBoundingClientRect?.()
     const x = rect ? rect.left + rect.width / 2 : window.innerWidth / 2
     const y = rect ? rect.top + rect.height / 2 : window.innerHeight / 2
     sucking.value = true
     playSound('start')
+    // the type and the leaderboard clear away line by line, as pages do
+    reveal(panel.value, 'out')
+    reveal(bottom.value, 'out')
     await nextTick()
-    if (veil.value) await suckVeil(veil.value, x, y)
+    veilOn.value = true
+    await nextTick()
+    if (veil.value) await suckVeil(veil.value, x, y, () => (veilOn.value = false))
+    else veilOn.value = false
   }
   sucking.value = false
   starting = false
@@ -209,6 +274,8 @@ async function submit() {
     <canvas ref="canvas" class="game" aria-hidden="true"></canvas>
     <div ref="layer" class="markers" aria-hidden="true"></div>
     <div class="flash" :class="{ on: flash }"></div>
+    <!-- the dark layer on its way into the Start button, then the stars it turns into -->
+    <canvas v-show="veilOn" ref="veil" class="veil" aria-hidden="true"></canvas>
 
     <template v-if="state === 'playing'">
       <div class="aim" aria-hidden="true"></div>
@@ -228,8 +295,7 @@ async function submit() {
     </template>
 
     <template v-else>
-      <canvas v-if="sucking" ref="veil" class="veil" aria-hidden="true"></canvas>
-      <div v-else class="shade"></div>
+      <div v-if="!sucking" class="shade"></div>
       <div ref="panel" class="panel">
         <div v-if="state === 'intro' || state === 'loading'" class="intro">
           <h1 v-letters>Signal Run</h1>
@@ -249,7 +315,7 @@ async function submit() {
           </ul>
         </div>
 
-        <div v-else class="card">
+        <div v-else ref="card" class="card">
           <p v-letters class="eyebrow">{{ ENDINGS[result.reason] }}</p>
           <p v-letters class="final">{{ number.format(result.score) }}</p>
           <p class="stats">
@@ -359,18 +425,41 @@ async function submit() {
   width: 14px;
   height: 14px;
 }
-/* enemies: a red square bracket around the ship */
+/* enemies: red rings running outwards, like the ones around the ship on
+   the start page */
 .markers :deep(.enemy) {
   color: #ff3b30;
 }
 .markers :deep(.enemy i) {
-  left: -17px;
-  top: -17px;
-  width: 34px;
-  height: 34px;
-  border-width: 2px;
-  border-radius: 3px;
-  box-shadow: 0 0 10px rgba(255, 59, 48, 0.7);
+  left: -15px;
+  top: -15px;
+  width: 30px;
+  height: 30px;
+  border-width: 1.5px;
+  box-shadow: 0 0 10px rgba(255, 59, 48, 0.6);
+}
+.markers :deep(.enemy:not(.off) i::before),
+.markers :deep(.enemy:not(.off) i::after) {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0;
+  animation: threat 1.6s ease-out infinite;
+}
+.markers :deep(.enemy:not(.off) i::after) {
+  animation-delay: 0.8s;
+}
+@keyframes threat {
+  from {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
 }
 .markers :deep(.hole) {
   color: #d9b3ff;
@@ -550,7 +639,6 @@ async function submit() {
 .toast.bad {
   border-color: #ff3b30;
   color: #ff6a5f;
-  animation: alarm 0.5s steps(2) infinite;
 }
 @keyframes alarm {
   50% {
@@ -574,14 +662,11 @@ async function submit() {
   height: 100%;
   pointer-events: none;
 }
-/* Start pressed: the type and the leaderboard fly past the viewer, as the
-   gate does at the very beginning (IntroGate.vue) */
+/* Start pressed: the type and the leaderboard clear away (reveal 'out'),
+   the dark layer is drawn into the button (suckVeil) */
 .sucking .panel,
 .sucking .bottom {
-  opacity: 0;
-  transform: scale(1.6);
   pointer-events: none;
-  transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.6, 0, 0.8, 0.4);
 }
 .sucking .bottom * {
   pointer-events: none;
@@ -732,6 +817,36 @@ async function submit() {
 }
 .hud p {
   margin: 0;
+  /* the instruments come up one after the other when the game begins */
+  animation: rv-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.hud p:nth-child(1) {
+  animation-delay: 0.25s;
+}
+.hud p:nth-child(2) {
+  animation-delay: 0.33s;
+}
+.hud p:nth-child(3) {
+  animation-delay: 0.41s;
+}
+.status {
+  animation: rv-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.5s backwards;
+}
+.aim {
+  animation: rv-pop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1) 0.3s backwards;
+}
+/* messages grow in from below */
+.toast {
+  animation: toast-in 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+.toast.bad {
+  animation: toast-in 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards, alarm 0.5s steps(2) 0.45s infinite;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 14px) scale(0.85);
+  }
 }
 .score {
   min-width: 6ch;

@@ -1,10 +1,12 @@
 Sound files for the site
 ========================
 
-Drop the files in here with exactly these names. So far only
-music/ambient.mp3 is played (src/fx/audio.js). All effects are generated in
-the browser, in C major, the key of that track. If the track is replaced by
-one in another key, the scale in audio.js has to follow.
+Drop the files in here with exactly these names. So far the two music
+files are played: music/ambient.mp3 on the site and music/game.mp3 in the
+game, fading into each other. All effects are generated in the browser, in
+the key of the track that is playing (site: G minor, game: C minor). If a
+track is replaced by one in another key, its key note in src/fx/audio.js
+(TRACKS) has to follow.
 
 Format: MP3 (or M4A), 44.1 kHz. Music in stereo at about 128 kbit/s,
 effects in mono at about 96 kbit/s. Trim silence at the start of every
@@ -44,4 +46,5 @@ author, source and licence. The credits go on the imprint page.
 
 Credits
 -------
-music/ambient.mp3: "Deep Space Contemplation" (artist, source and licence: to be filled in)
+music/ambient.mp3: "Vast Interstellar Atmosphere" (artist, source and licence: to be filled in)
+music/game.mp3: "Deep Space Drones" (artist, source and licence: to be filled in)

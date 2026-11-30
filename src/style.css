@@ -265,6 +265,21 @@ html:not(.entered) .pin {
     clip-path: inset(-30%);
   }
 }
+/* ... and leave upwards behind one */
+@keyframes rv-mask-out {
+  to {
+    opacity: 0;
+    clip-path: inset(100% -30% 0 -30%);
+    transform: translateY(-60%);
+  }
+}
+/* round buttons and badges grow into place with a small bounce */
+@keyframes rv-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
 @keyframes rv-sink {
   to {
     opacity: 0;
@@ -359,6 +374,9 @@ html.entered .site-header {
   [data-rv],
   [data-rv] *,
   [data-rv] *::before,
+  .gate *,
+  .play *,
+  .bodies *,
   html.entered .site-header {
     animation: none !important;
   }

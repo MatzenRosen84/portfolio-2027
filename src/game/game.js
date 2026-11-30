@@ -29,6 +29,7 @@ const HOLE_SPOTS = [[-90, 80, 250], [170, -40, -330], [-490, 60, -40]]
 const HOLE_RADIUS = 15 // size of the black ball in the middle
 const HOLE_CATCH = 48 // inside this there is no way back: the ship is torn in
 const HOLE_REACH = 180 // where the pull starts
+const CRUISE_TURN = 0.2 // rad/s, the idle circle behind the start screen
 const FALL_SNATCH = 0.3 // seconds until a caught ship has shrunk to nothing (sound: 'fall' in audio.js)
 const FALL_TIME = 1.1 // ... and until the run ends
 
@@ -203,6 +204,8 @@ export class Game {
     this.pointer = new THREE.Vector2()
     this.keys = new Set()
     this.running = false
+    this.blend = 1 // 0..1: how much of the controls the pilot has (eases in after start)
+    this.grace = 0 // seconds during which black holes do not pull
     this.firing = false
     this.yaw = 0
     this.pitch = 0
@@ -643,18 +646,15 @@ export class Game {
     this.falling = null
   }
 
-  // The ship keeps flying from where it is cruising behind the start screen,
-  // so nothing jumps when the game begins. Only if that spot would be unfair
-  // (next to a black hole, on a planet, or the ship was lost there) does the
-  // run begin in the middle of the map.
+  // The ship is never moved when a run begins: it keeps flying from where it
+  // is cruising behind the start screen, with the same heading and speed.
+  // Steering and speed are then handed over gradually (this.blend).
   start() {
     const ship = this.ship.position
-    const fair =
-      this.ship.visible &&
-      ship.length() < WORLD * 0.8 &&
-      this.holes.every((hole) => hole.position.distanceTo(ship) > 120) &&
-      this.planets.every((p) => p.group.position.distanceTo(ship) > p.r * 4 + 80)
-    this.reset(fair)
+    this.reset(true)
+    this.blend = 0
+    // a start next to a black hole would be unfair: it lets go for a moment
+    this.grace = this.holes.some((hole) => hole.position.distanceTo(ship) < HOLE_REACH + 30) ? 4 : 0
     this.running = true
     this.pointer.set(0, 0)
     this.stick = null
@@ -767,6 +767,11 @@ export class Game {
     const ky = key('ArrowUp', 'KeyW') - key('ArrowDown', 'KeyS')
     if (kx) sx = kx * 0.8
     if (ky) sy = ky * 0.8
+    // the first moments of a run: the cruise turn fades out, the controls fade in
+    this.blend = Math.min(1, this.blend + dt / 1.6)
+    const hand = this.blend * this.blend
+    sx *= hand
+    sy *= hand
 
     // at the edge of the field the ship turns back by itself
     this.edge = ship.length() > WORLD
@@ -778,7 +783,7 @@ export class Game {
       this.pitch += (Math.asin(home.y) - this.pitch) * Math.min(1, dt * 2)
       sx = THREE.MathUtils.clamp(-diff, -1, 1)
     } else {
-      this.yaw -= sx * 1.7 * dt
+      this.yaw += -sx * 1.7 * dt + CRUISE_TURN * (1 - this.blend) * dt
       this.pitch = THREE.MathUtils.clamp(this.pitch + sy * 1.4 * dt, -1.35, 1.35)
     }
     this.ship.rotation.set(this.pitch, this.yaw, 0)
@@ -788,13 +793,15 @@ export class Game {
     this.hull.rotation.x += (sy * 0.25 - this.hull.rotation.x) * ease
 
     this.boost = key('ShiftLeft', 'ShiftRight') === 1
-    this.speed += ((this.boost ? 115 : this.scanning ? 40 : 62) - this.speed) * (1 - Math.exp(-dt * 3))
+    this.speed += ((this.boost ? 115 : this.scanning ? 40 : 62) - this.speed) * (1 - Math.exp(-dt * (0.7 + 2.3 * this.blend)))
     ship.addScaledVector(this.forward, this.speed * dt)
 
     // black holes pull, harder the closer you get
     this.danger = false
     this.near = 0
+    this.grace = Math.max(0, this.grace - dt)
     for (const hole of this.holes) {
+      if (this.grace > 0) break
       const to = this.tmp.copy(hole.position).sub(ship)
       const d = to.length()
       if (d > HOLE_REACH) continue
@@ -1073,9 +1080,20 @@ export class Game {
       // engine, black hole and scan are heard for as long as they last
       this.on.state?.(this.running ? { speed: this.speed, boost: this.boost, near: this.falling ? 1 : this.near || 0, scan: this.scanning ? this.scanning.scan : null } : null)
     } else {
-      // between games the ship cruises in a wide circle
-      this.yaw += dt * 0.2 // a circle that keeps clear of the black holes
-      this.pitch *= 1 - Math.min(1, dt)
+      // Between games the ship cruises in a wide circle near the middle of
+      // the map, clear of the black holes. After a run it first flies back
+      // there by itself, so the next run can begin wherever it is.
+      const ship = this.ship.position
+      if (ship.length() > 240) {
+        const home = this.tmp.copy(ship).multiplyScalar(-1).normalize()
+        const wantYaw = Math.atan2(-home.x, -home.z)
+        const diff = ((((wantYaw - this.yaw) % (Math.PI * 2)) + Math.PI * 3) % (Math.PI * 2)) - Math.PI
+        this.yaw += diff * Math.min(1, dt * 0.8)
+        this.pitch += (Math.asin(home.y) - this.pitch) * Math.min(1, dt * 0.8)
+      } else {
+        this.yaw += dt * CRUISE_TURN
+        this.pitch *= 1 - Math.min(1, dt)
+      }
       this.ship.rotation.set(this.pitch, this.yaw, 0)
       this.forward.set(0, 0, -1).applyQuaternion(this.ship.quaternion)
       this.hull.rotation.z += (0.25 - this.hull.rotation.z) * Math.min(1, dt * 2)

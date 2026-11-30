@@ -143,7 +143,7 @@ onBeforeUnmount(() => {
   </div>
 
   <nav class="bodies" :class="{ show: view.mode === 'home' && stage.ready }" aria-label="Sections">
-    <div v-for="(planet, i) in site.planets" :key="planet.to" ref="planetEls" class="body planet">
+    <div v-for="(planet, i) in site.planets" :key="planet.to" ref="planetEls" class="body planet" :style="{ '--n': i }">
       <RouterLink
         :to="planet.to"
         :tabindex="view.mode === 'home' ? 0 : -1"
@@ -258,6 +258,26 @@ onBeforeUnmount(() => {
   transform: translateX(-50%);
   white-space: nowrap;
 }
+/* When the overview appears, the planet names come up from behind an edge,
+   one planet after the other, each followed by its hint. */
+.bodies.show .planet .name,
+.bodies.show .planet .hint {
+  animation: label-in 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(0.5s + var(--n, 0) * 90ms);
+}
+.bodies.show .planet .hint {
+  animation-delay: calc(0.62s + var(--n, 0) * 90ms);
+}
+@keyframes label-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 -30% 100% -30%);
+    transform: translate(-50%, 70%);
+  }
+  to {
+    clip-path: inset(-30%);
+  }
+}
 .planet .name {
   top: calc(100% + 6px);
   font-size: 13px;
@@ -284,6 +304,48 @@ onBeforeUnmount(() => {
 .planet a:hover .hint,
 .planet a:focus-visible .hint {
   opacity: 1;
+}
+/* The ship is marked as clickable: a steady ring with a soft glow around
+   it, and two rings that keep running outwards from it. While it is hovered
+   the running rings stop and the label takes over. */
+.ship a {
+  border: 1px solid rgba(255, 102, 0, 0.55);
+  background: radial-gradient(circle, rgba(255, 102, 0, 0.16), rgba(255, 102, 0, 0) 68%);
+  box-shadow: 0 0 22px rgba(255, 102, 0, 0.3), inset 0 0 14px rgba(255, 102, 0, 0.18);
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ship a:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 30px rgba(255, 102, 0, 0.55), inset 0 0 18px rgba(255, 102, 0, 0.3);
+  transform: scale(1.12);
+}
+.ship a::before,
+.ship a::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: beacon 2.4s ease-out infinite;
+}
+.ship a::after {
+  animation-delay: 1.2s;
+}
+.ship a:hover::before,
+.ship a:hover::after {
+  animation: none;
+}
+@keyframes beacon {
+  from {
+    opacity: 0.95;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
 }
 .ship .name {
   top: calc(100% + 2px);

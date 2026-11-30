@@ -39,7 +39,7 @@ function enter(withSound) {
   leaving.value = true
   stage.entered = true
   document.documentElement.classList.add('entered')
-  setTimeout(() => (gone.value = true), 1100)
+  setTimeout(() => (gone.value = true), 1500)
 }
 
 onMounted(() => {
@@ -89,13 +89,57 @@ onBeforeUnmount(() => cancelAnimationFrame(frame))
   padding: 24px;
   background: radial-gradient(circle at 50% 50%, rgba(5, 7, 15, 0.35), rgba(5, 7, 15, 0.85));
   text-align: center;
-  transition: opacity 0.9s ease, transform 1.1s cubic-bezier(0.6, 0, 0.8, 0.4);
+  transition: opacity 0.9s ease 0.35s, transform 1.1s cubic-bezier(0.6, 0, 0.8, 0.4) 0.35s;
 }
-/* on Enter the gate flies past the viewer */
+/* On Enter the lines leave upwards one after the other (below), then the
+   gate itself flies past the viewer. */
 .gate.leaving {
   opacity: 0;
   transform: scale(1.6);
   pointer-events: none;
+}
+
+/* Build-up, step by step: name and role come up from behind an edge, then
+   the loading bar; once loaded the Enter button grows in and its two lines
+   follow. The keyframes are the site-wide ones in style.css. */
+.name,
+.role,
+.ready .with {
+  animation: rv-unmask 1.1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.name {
+  animation-delay: 0.15s;
+}
+.role {
+  animation-delay: 0.3s;
+}
+.loading {
+  animation: rv-rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.45s backwards;
+}
+.ready .go {
+  animation: rv-pop 0.8s cubic-bezier(0.3, 1.6, 0.5, 1) 0.2s backwards;
+}
+.ready .with {
+  animation-delay: 0.4s;
+}
+.ready .quiet {
+  animation: rv-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.55s backwards;
+}
+/* ... and the way out, in the same order */
+.leaving .name,
+.leaving .role,
+.leaving .with,
+.leaving .quiet {
+  animation: rv-mask-out 0.45s cubic-bezier(0.6, 0, 0.9, 0.3) forwards;
+}
+.leaving .role {
+  animation-delay: 0.06s;
+}
+.leaving .with {
+  animation-delay: 0.12s;
+}
+.leaving .quiet {
+  animation-delay: 0.18s;
 }
 .name {
   margin: 0;
